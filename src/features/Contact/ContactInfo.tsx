@@ -17,7 +17,7 @@ const items = [
   {
     icon: Phone,
     label: "Telefone",
-    value: "+55 (92) 99258-4985",
+    value: "+55 (92) 98628-0305",
     href: CONTACT_WHATSAPP_HREF,
   },
   {
