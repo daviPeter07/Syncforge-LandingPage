@@ -1,4 +1,4 @@
-const FALLBACK_SITE_URL = "https://syncforge-business.vercel.app/";
+const FALLBACK_SITE_URL = "https://syncforge.app.br/";
 
 export const getSiteUrl = (): string => {
   const rawUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();

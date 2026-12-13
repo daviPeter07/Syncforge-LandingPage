@@ -63,7 +63,7 @@ const posts = [
 
 Soluções genéricas nem sempre atendem às necessidades específicas do seu negócio. Um CRM personalizado se adapta aos seus processos, não o contrário.
 
-Quer saber mais? [Entre em contato](https://syncforge-business.vercel.app/#contato).`,
+Quer saber mais? [Entre em contato](https://syncforge.app.br/#contato).`,
     author_name: "Davi Peterson",
     author_role: "Fundador e Desenvolvedor",
     author_photo: "/team/davi-peterson.jpg",
@@ -140,7 +140,7 @@ Na SyncForge, criamos soluções híbridas: um site institucional com landing pa
 | SEO | Moderado | Alto |
 | Custo | Menor | Maior |
 
-> Precisa de ajuda para decidir? [Fale conosco](https://syncforge-business.vercel.app/#contato)`,
+> Precisa de ajuda para decidir? [Fale conosco](https://syncforge.app.br/#contato)`,
     author_name: "Davi Peterson",
     author_role: "Fundador e Desenvolvedor",
     author_photo: "/team/davi-peterson.jpg",
