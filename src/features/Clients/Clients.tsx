@@ -148,14 +148,14 @@ function FeaturedCard({ client }: { client: Testimonial }) {
 function ListItem({ client }: { client: Testimonial }) {
   return (
     <figure className="flex flex-col overflow-hidden rounded-2xl border border-border/70 dark:border-white/10">
-      <div className="flex-1 p-5">
+      <div className="flex-1 p-4 sm:p-5">
         <ServiceTag service={client.service} />
         <blockquote className="mt-3 text-sm leading-relaxed text-foreground">
           “{client.message}”
         </blockquote>
       </div>
       <figcaption>
-        <ClientSignature client={client} className="px-5" />
+        <ClientSignature client={client} className="px-4 sm:px-5" />
       </figcaption>
     </figure>
   );
@@ -207,9 +207,14 @@ export function Clients() {
                 </DialogTrigger>
                 <DialogContent
                   showCloseButton={false}
-                  className="flex max-h-[85vh] flex-col gap-0 p-0 sm:max-w-2xl"
+                  // Celular: gaveta que sobe de baixo, na largura toda. Desktop: modal largo.
+                  className="flex max-h-[85vh] flex-col gap-0 p-0 max-sm:top-auto max-sm:bottom-0 max-sm:max-h-[92dvh] max-sm:max-w-full max-sm:translate-y-0 max-sm:rounded-b-none max-sm:rounded-t-[1.75rem] sm:max-w-3xl lg:max-w-6xl"
                 >
-                  <div className="flex items-start justify-between gap-4 border-b border-border/70 p-6 dark:border-white/10">
+                  <div className="relative flex items-start justify-between gap-4 border-b border-border/70 px-5 pt-6 pb-5 sm:p-6 dark:border-white/10">
+                    <span
+                      aria-hidden
+                      className="absolute top-2.5 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-border sm:hidden"
+                    />
                     <div>
                       <DialogTitle className="text-xl font-semibold">
                         Todos os feedbacks
@@ -226,7 +231,7 @@ export function Clients() {
                       <X className="size-4" />
                     </DialogClose>
                   </div>
-                  <div className="grid auto-rows-max grid-cols-1 gap-4 overflow-y-auto p-6 sm:grid-cols-2">
+                  <div className="grid auto-rows-max grid-cols-1 gap-3 overflow-y-auto overscroll-contain p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:grid-cols-2 sm:gap-4 sm:p-6 lg:grid-cols-3">
                     {OTHERS.map((client) => (
                       <ListItem key={client.name} client={client} />
                     ))}
