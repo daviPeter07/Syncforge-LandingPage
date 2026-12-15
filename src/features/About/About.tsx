@@ -50,7 +50,7 @@ export function About() {
             {ABOUT_TAGLINE}
           </p>
 
-          <div className="mt-9 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:gap-6">
+          <div className="mt-9 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:gap-4">
             <WhatsAppLink
               origin="sobre"
               className="inline-flex h-13 items-center justify-center gap-2.5 rounded-full bg-[#2459f5] px-7 text-base font-semibold text-white shadow-[0_14px_40px_rgba(36,89,245,0.35)] transition-colors hover:bg-[#1d4bd6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60 focus-visible:ring-offset-2"
@@ -60,7 +60,7 @@ export function About() {
             </WhatsAppLink>
             <a
               href={ABOUT_SECONDARY_LINK.href}
-              className="group inline-flex items-center justify-center gap-2 rounded-md text-sm font-semibold text-foreground transition-colors hover:text-[#4d8cff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60"
+              className="group inline-flex h-11 items-center justify-center gap-1.5 self-center rounded-full border border-border bg-transparent px-5 text-sm font-semibold text-foreground transition-colors hover:border-[#4d8cff] hover:text-[#2459f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60 dark:border-white/20 dark:hover:text-[#9ec0ff]"
             >
               {ABOUT_SECONDARY_LINK.label}
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />

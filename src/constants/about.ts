@@ -20,7 +20,7 @@ export const ABOUT_TAGLINE = "Feito com você, do primeiro papo à entrega.";
 export const ABOUT_WHATSAPP_LABEL = "Conversar no WhatsApp";
 
 export const ABOUT_SECONDARY_LINK: AboutLink = {
-  label: "Prefiro responder umas perguntas",
+  label: "Fazer o diagnóstico",
   href: "/consulta",
 };
 

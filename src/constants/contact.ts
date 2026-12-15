@@ -39,7 +39,7 @@ export const CONTACT_CTA = {
   description: "Você fala direto com quem desenvolve, pelo WhatsApp.",
   whatsappLabel: "Falar no WhatsApp",
   diagnosis: {
-    label: "Prefiro responder o diagnóstico",
+    label: "Fazer o diagnóstico",
     href: "/consulta",
   },
   trust: "já confiam na SyncForge",

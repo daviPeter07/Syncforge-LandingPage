@@ -4,9 +4,13 @@ import { ArrowRight } from "lucide-react";
 import { WhatsappIcon } from "@/components/icons/WhatsappIcon";
 import { AvatarCircles } from "@/components/magicui/avatar-circles";
 import { Reveal } from "@/components/Reveal";
-import { WhatsAppLink } from "@/components/WhatsAppLink";
+import {
+  WHATSAPP_BUTTON_COLORS,
+  WhatsAppLink,
+} from "@/components/WhatsAppLink";
 import { AVATAR_URLS, CLIENTS_COUNT_LABEL } from "@/constants/clients";
 import { CONTACT_CTA } from "@/constants/contact";
+import { cn } from "@/utils";
 
 const AVATAR_LIMIT = 5;
 
@@ -28,14 +32,17 @@ export function Contact() {
 
           <WhatsAppLink
             origin="contato"
-            className="mt-10 inline-flex h-14 w-full items-center justify-center gap-3 rounded-full bg-[#2459f5] px-9 text-base font-semibold text-white shadow-[0_18px_50px_rgba(36,89,245,0.35)] transition-colors hover:bg-[#1d4bd6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff] focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:h-16 sm:w-auto sm:px-12 sm:text-lg"
+            className={cn(
+              "mt-10 inline-flex h-14 w-full items-center justify-center gap-3 rounded-full px-9 text-base font-semibold sm:h-16 sm:w-auto sm:px-12 sm:text-lg",
+              WHATSAPP_BUTTON_COLORS,
+            )}
           >
             <WhatsappIcon className="size-6" />
             {CONTACT_CTA.whatsappLabel}
           </WhatsAppLink>
           <a
             href={CONTACT_CTA.diagnosis.href}
-            className="group mt-5 inline-flex items-center gap-2 rounded-md text-sm font-semibold text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60"
+            className="mt-4 group inline-flex h-11 items-center justify-center gap-1.5 self-center rounded-full border border-border bg-transparent px-5 text-sm font-semibold text-foreground transition-colors hover:border-[#4d8cff] hover:text-[#2459f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60 dark:border-white/20 dark:hover:text-[#9ec0ff]"
           >
             {CONTACT_CTA.diagnosis.label}
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
