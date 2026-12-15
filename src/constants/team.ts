@@ -14,7 +14,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
   {
     name: "Davi Peterson",
     role: "Diretor de tecnologia",
-    bio: "Define os rumos técnicos da SyncForge e transforma ideias em sistemas que funcionam.",
+    bio: "Lidera a arquitetura e a engenharia dos projetos da SyncForge, do planejamento à entrega.",
     image: "/team/davi-peterson.jpg",
     socials: [
       { type: "linkedin", url: "https://www.linkedin.com/in/davipeterson/" },
