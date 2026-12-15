@@ -84,7 +84,14 @@ export function PhoneMockup({
   className,
 }: ScreenProps) {
   return (
-    <PhoneFrame className={className} screenClassName="aspect-[414/894]">
+    // Mockup pequeno: cantos menores, senão a moldura vira uma pílula.
+    <PhoneFrame
+      className={cn(
+        "rounded-[13px] p-[3px] sm:rounded-[17px] sm:p-1",
+        className,
+      )}
+      screenClassName="aspect-[414/894] rounded-[10px] sm:rounded-[13px]"
+    >
       <Image src={src} alt={alt} fill sizes={sizes} className="object-cover" />
     </PhoneFrame>
   );
