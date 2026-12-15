@@ -81,27 +81,27 @@ function CustomBlock() {
       <Icon
         aria-hidden
         strokeWidth={1}
-        className="pointer-events-none absolute -top-10 -right-16 size-[22rem] text-white/10 lg:top-auto lg:-right-20 lg:bottom-28 lg:size-[26rem]"
+        className="pointer-events-none absolute -top-10 -right-16 size-[22rem] text-white/10"
       />
 
       <span className="flex size-12 items-center justify-center rounded-2xl bg-white/15">
         <Icon className="size-6" />
       </span>
-      <h3 className="mt-6 text-3xl font-semibold tracking-[-0.03em] sm:text-[2.6rem] sm:leading-[1.05]">
+      <h3 className="mt-6 text-3xl font-semibold tracking-[-0.03em] sm:text-[2.6rem] sm:leading-[1.05] lg:text-[2.25rem]">
         {title}
       </h3>
       <p className="mt-2 max-w-sm text-lg text-white/80">{description}</p>
 
       {/* Chips e botão juntos embaixo; o respiro fica entre título e ação. */}
-      <ul className="relative mt-7 grid grid-cols-2 gap-x-4 gap-y-3 lg:mt-auto lg:flex lg:flex-wrap lg:gap-2 lg:pt-10">
+      <ul className="relative mt-7 grid grid-cols-2 gap-x-4 gap-y-3 lg:mt-auto lg:pt-8">
         {tags.map((tag) => (
           <li
             key={tag}
-            className="flex items-start gap-2 text-sm font-medium leading-snug last:col-span-2 lg:rounded-full lg:bg-white/12 lg:px-3.5 lg:py-1.5 lg:ring-1 lg:ring-white/20"
+            className="flex items-start gap-2 text-sm font-medium leading-snug last:col-span-2"
           >
             <Check
               aria-hidden
-              className="mt-0.5 size-4 shrink-0 text-white/70 lg:hidden"
+              className="mt-0.5 size-4 shrink-0 text-white/70"
               strokeWidth={3}
             />
             {tag}
@@ -129,13 +129,13 @@ function ProductsBlock() {
         <Cta cta={cta} variant="link" />
       </div>
 
-      {/* Computador e celular inteiros, sem corte: centralizados no carrossel, embaixo no desktop. */}
-      <div className="flex flex-1 items-center px-7 pb-7 sm:px-8 sm:pb-8 lg:items-end">
+      {/* Computador e celular inteiros, sem corte, centralizados no espaço do card. */}
+      <div className="flex flex-1 items-center px-7 pb-7 sm:px-8 sm:pb-8">
         <DeviceShowcase
           desktop={screens.desktop}
           mobile={screens.mobile}
           alt={screens.alt}
-          sizes="(min-width: 1024px) 40vw, 90vw"
+          sizes="(min-width: 1024px) 30vw, 90vw"
           className="w-full"
         />
       </div>
@@ -153,12 +153,7 @@ function ConsultingBlock() {
       <p className="mt-1 text-muted-foreground">{description}</p>
 
       <div className="mt-7">
-        <StepsTrack
-          steps={steps}
-          orientation="vertical"
-          className="lg:hidden"
-        />
-        <StepsTrack steps={steps} className="hidden lg:grid" />
+        <StepsTrack steps={steps} orientation="vertical" />
       </div>
 
       <p className="mt-6 text-sm text-muted-foreground">{scope}</p>
@@ -199,18 +194,14 @@ export function WhatWeDo() {
           </div>
         </Reveal>
 
-        {/* Celular e tablet: carrossel de arrastar. Desktop: bloco azul + dois à direita. */}
+        {/* Celular e tablet: carrossel de arrastar. Desktop: os três blocos lado a lado. */}
         <Reveal delay={0.1} className="mt-14">
           <SwipeRow
             label="O que fazemos"
             breakpoint="lg"
-            gridClassName="lg:grid-cols-[1.2fr_1fr] lg:grid-rows-[auto_auto] lg:gap-5"
+            gridClassName="lg:grid-cols-3 lg:gap-5"
             items={[
-              {
-                key: "sob-medida",
-                content: <CustomBlock />,
-                className: "lg:row-span-2",
-              },
+              { key: "sob-medida", content: <CustomBlock /> },
               { key: "produtos", content: <ProductsBlock /> },
               { key: "consultoria", content: <ConsultingBlock /> },
             ]}
