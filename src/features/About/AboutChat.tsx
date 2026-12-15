@@ -12,10 +12,12 @@ import { useEffect, useRef, useState } from "react";
 import { PhoneFrame } from "@/components/DeviceMockups";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { ABOUT_CHAT } from "@/constants/about";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/utils";
 
 const CLIENT_DELAY = 900;
 const TYPING_DELAY = 1300;
+const MOBILE_MESSAGES = 4;
 
 /**
  * Celular com uma conversa no estilo WhatsApp. As mensagens aparecem uma a uma
@@ -25,7 +27,12 @@ export function AboutChat({ className }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.4 });
   const reduceMotion = useReducedMotion();
-  const total = ABOUT_CHAT.messages.length;
+  // No celular a conversa para na 4ª mensagem, para o aparelho ficar mais curto.
+  const isMobile = useIsMobile();
+  const messages = isMobile
+    ? ABOUT_CHAT.messages.slice(0, MOBILE_MESSAGES)
+    : ABOUT_CHAT.messages;
+  const total = messages.length;
   const [shown, setShown] = useState(0);
   const [typing, setTyping] = useState(false);
 
@@ -38,7 +45,7 @@ export function AboutChat({ className }: { className?: string }) {
 
     const timers: ReturnType<typeof setTimeout>[] = [];
     let elapsed = 400;
-    ABOUT_CHAT.messages.forEach((message, i) => {
+    messages.forEach((message, i) => {
       if (message.from === "syncforge") {
         timers.push(setTimeout(() => setTyping(true), elapsed));
         elapsed += TYPING_DELAY;
@@ -54,13 +61,13 @@ export function AboutChat({ className }: { className?: string }) {
     });
 
     return () => timers.forEach(clearTimeout);
-  }, [inView, reduceMotion, total]);
+  }, [inView, reduceMotion, total, messages]);
 
   return (
     <div ref={ref} className={className}>
       <PhoneFrame
-        className="mx-auto w-[300px] sm:w-[310px]"
-        screenClassName="flex h-[600px] flex-col bg-[#eef2fa] sm:h-[630px]"
+        className="mx-auto w-[290px] sm:w-[310px]"
+        screenClassName="flex h-[500px] flex-col bg-[#eef2fa] sm:h-[630px]"
       >
         {/* Cabeçalho da conversa */}
         <div className="flex items-center gap-3 bg-[#1638b8] px-4 pt-7 pb-3 text-white">
@@ -83,7 +90,7 @@ export function AboutChat({ className }: { className?: string }) {
           className="flex flex-1 flex-col justify-end gap-2 overflow-hidden px-3 py-4"
         >
           <AnimatePresence initial={false}>
-            {ABOUT_CHAT.messages.slice(0, shown).map((message) => (
+            {messages.slice(0, shown).map((message) => (
               <motion.p
                 key={message.text}
                 initial={{ opacity: 0, y: 12, scale: 0.96 }}

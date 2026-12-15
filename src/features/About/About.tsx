@@ -29,11 +29,11 @@ export function About() {
             {ABOUT_SUMMARY}
           </p>
 
-          <ul className="mt-8 grid gap-3 sm:grid-cols-2 sm:gap-4">
+          <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4">
             {ABOUT_HIGHLIGHTS.map((item) => (
               <li
                 key={item}
-                className="flex items-start gap-3 rounded-2xl border border-border/70 bg-card/70 p-4 text-[0.95rem] font-medium leading-snug text-foreground dark:border-white/10 dark:bg-card/50"
+                className="flex flex-col items-start gap-2.5 rounded-2xl border border-border/70 bg-card/70 p-3.5 text-sm font-medium leading-snug text-foreground sm:flex-row sm:gap-3 sm:p-4 sm:text-[0.95rem] dark:border-white/10 dark:bg-card/50"
               >
                 <span
                   aria-hidden
