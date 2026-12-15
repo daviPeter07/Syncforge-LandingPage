@@ -166,7 +166,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className="transition-colors hover:text-foreground"
                 >
-                  +55 (92) 99258-4985
+                  +55 (92) 98628-0305
                 </a>
               </li>
               <li className="flex items-center gap-2.5 text-muted-foreground">
