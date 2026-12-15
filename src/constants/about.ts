@@ -1,4 +1,3 @@
-import { CONTACT_WHATSAPP_HREF } from "@/constants/contact";
 import type { AboutChatMessage, AboutLink } from "@/types/about";
 
 export const ABOUT_TITLE = "A tecnologia trabalhando a favor do seu negócio.";
@@ -6,10 +5,8 @@ export const ABOUT_TITLE = "A tecnologia trabalhando a favor do seu negócio.";
 export const ABOUT_SUMMARY =
   "Somos uma software house do Coroado, em Manaus. Você conversa direto com quem desenvolve, sem tecniquês.";
 
-export const ABOUT_PRIMARY_LINK: AboutLink = {
-  label: "Conversar no WhatsApp",
-  href: CONTACT_WHATSAPP_HREF,
-};
+/** Botão principal: abre o WhatsApp (origem "sobre"). */
+export const ABOUT_WHATSAPP_LABEL = "Conversar no WhatsApp";
 
 export const ABOUT_SECONDARY_LINK: AboutLink = {
   label: "Prefiro responder umas perguntas",

@@ -1,11 +1,17 @@
 import type { LucideIcon } from "lucide-react";
+import type { WhatsAppOrigin } from "@/types/whatsapp";
+
+/** CTA de um bloco: âncora/link comum ou WhatsApp com a origem para medir o clique. */
+export type WhatWeDoCta =
+  | { label: string; href: string }
+  | { label: string; whatsapp: WhatsAppOrigin };
 
 interface WhatWeDoBase {
   icon: LucideIcon;
   title: string;
   /** Uma linha só: o bloco precisa ser entendido de relance. */
   description: string;
-  cta: { label: string; href: string };
+  cta: WhatWeDoCta;
 }
 
 /** Bloco de destaque (azul): software sob medida, com os tipos em chips. */

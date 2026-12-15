@@ -1,5 +1,4 @@
 import { Blocks, Store } from "lucide-react";
-import { buildWhatsAppHref } from "@/constants/contact";
 import type { ProductItem, ProductStatus } from "@/types/products";
 
 export const PRODUCT_STATUS_LABELS: Record<ProductStatus, string> = {
@@ -34,6 +33,7 @@ export const PRODUCTS: ProductItem[] = [
       label: "Conhecer o Operis",
       href: "https://www.dgcomputer.com.br/operis/",
     },
+    whatsapp: { label: "Tirar dúvidas no WhatsApp", origin: "operis" },
   },
   {
     id: "sigem",
@@ -44,11 +44,6 @@ export const PRODUCTS: ProductItem[] = [
       "Um sistema de gestão mais completo para pequenas e médias empresas, com lançamento previsto para 2027.",
     tags: [],
     icon: Blocks,
-    cta: {
-      label: "Quero ser avisado",
-      href: buildWhatsAppHref(
-        "Olá, vim pelo site da SyncForge e quero ser avisado quando o SIGEM for lançado.",
-      ),
-    },
+    whatsapp: { label: "Quero ser avisado", origin: "sigem" },
   },
 ];

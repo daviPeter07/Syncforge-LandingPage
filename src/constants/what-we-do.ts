@@ -1,5 +1,4 @@
 import { Building2, Code2, Compass, Package, User } from "lucide-react";
-import { buildWhatsAppHref } from "@/constants/contact";
 import type {
   WhatWeDoAudience,
   WhatWeDoConsulting,
@@ -33,9 +32,7 @@ export const WHAT_WE_DO_CUSTOM: WhatWeDoCustom = {
   ],
   cta: {
     label: "Pedir orçamento",
-    href: buildWhatsAppHref(
-      "Olá, vim pelo site da SyncForge e quero um orçamento de um sistema sob medida.",
-    ),
+    whatsapp: "software-sob-medida",
   },
 };
 
@@ -59,8 +56,6 @@ export const WHAT_WE_DO_CONSULTING: WhatWeDoConsulting = {
   scope: "Planejamento de sistemas, liderança de times e reforço de equipe.",
   cta: {
     label: "Falar sobre consultoria",
-    href: buildWhatsAppHref(
-      "Olá, vim pelo site da SyncForge e quero conversar sobre consultoria para o meu time.",
-    ),
+    whatsapp: "consultoria",
   },
 };

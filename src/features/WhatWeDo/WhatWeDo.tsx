@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { DeviceShowcase } from "@/components/DeviceMockups";
 import { Reveal } from "@/components/Reveal";
 import { SectionHeading } from "@/components/SectionHeading";
+import { WhatsAppLink } from "@/components/WhatsAppLink";
 import {
   WHAT_WE_DO_AUDIENCES,
   WHAT_WE_DO_CONSULTING,
@@ -12,20 +13,15 @@ import {
   WHAT_WE_DO_PRODUCTS,
 } from "@/constants/what-we-do";
 import { useSmoothScroll } from "@/hooks/use-smooth-scroll";
+import type { WhatWeDoCta } from "@/types/what-we-do";
 import { cn } from "@/utils";
 import { StepsTrack } from "./StepsTrack";
 
 type CtaVariant = "solid-white" | "outline" | "link";
 
-function Cta({
-  cta,
-  variant,
-}: {
-  cta: { label: string; href: string };
-  variant: CtaVariant;
-}) {
+function Cta({ cta, variant }: { cta: WhatWeDoCta; variant: CtaVariant }) {
   const { scrollToId } = useSmoothScroll();
-  const isAnchor = cta.href.startsWith("#");
+  const isAnchor = "href" in cta && cta.href.startsWith("#");
   const Icon = isAnchor ? ArrowRight : ArrowUpRight;
   const className = cn(
     "group inline-flex items-center gap-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2",
@@ -42,6 +38,14 @@ function Cta({
       <Icon className="size-4 transition-transform group-hover:translate-x-0.5" />
     </>
   );
+
+  if ("whatsapp" in cta) {
+    return (
+      <WhatsAppLink origin={cta.whatsapp} className={className}>
+        {content}
+      </WhatsAppLink>
+    );
+  }
 
   if (isAnchor) {
     return (

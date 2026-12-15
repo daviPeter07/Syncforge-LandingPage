@@ -6,11 +6,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { InstagramIcon } from "@/components/icons/InstagramIcon";
 import { WhatsappIcon } from "@/components/icons/WhatsappIcon";
-import {
-  CONTACT_EMAIL,
-  CONTACT_EMAIL_HREF,
-  CONTACT_WHATSAPP_HREF,
-} from "@/constants/contact";
+import { WhatsAppLink } from "@/components/WhatsAppLink";
+import { CONTACT_EMAIL, CONTACT_EMAIL_HREF } from "@/constants/contact";
 import { PRODUCTS } from "@/constants/products";
 import { BUSINESS_LOCATION, BUSINESS_LOCATION_LABEL } from "@/constants/seo";
 import { useSmoothScroll } from "@/hooks/use-smooth-scroll";
@@ -30,6 +27,7 @@ const SECTIONS = {
   empresa: [
     { label: "Equipe", href: "#equipe" },
     { label: "Atendimento guiado", href: "/consulta" },
+    { label: "Blog", href: "/blog" },
     { label: "Ajuda / FAQ", href: "#ajuda" },
     { label: "Contato", href: "#contato" },
   ],
@@ -169,14 +167,12 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-2.5 text-muted-foreground">
                 <Phone className="size-4 text-[#4d8cff]" />
-                <a
-                  href={CONTACT_WHATSAPP_HREF}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <WhatsAppLink
+                  origin="rodape"
                   className="transition-colors hover:text-foreground"
                 >
                   +55 (92) 98628-0305
-                </a>
+                </WhatsAppLink>
               </li>
               <li className="flex items-center gap-2.5 text-muted-foreground">
                 <MapPin className="size-4 text-[#4d8cff]" />
@@ -262,15 +258,13 @@ export function Footer() {
               >
                 <Mail className="size-4" />
               </a>
-              <a
-                href={CONTACT_WHATSAPP_HREF}
-                target="_blank"
-                rel="noopener noreferrer"
+              <WhatsAppLink
+                origin="rodape"
                 aria-label="WhatsApp da SyncForge"
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-[#4d8cff]/35 bg-background/70 text-muted-foreground transition-colors hover:border-[#4d8cff] hover:bg-[#0a3499]/20 hover:text-foreground"
               >
                 <WhatsappIcon className="size-4" />
-              </a>
+              </WhatsAppLink>
               <a
                 href="https://www.instagram.com/syncforge.company/"
                 target="_blank"

@@ -10,7 +10,8 @@ import {
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { PhoneFrame } from "@/components/DeviceMockups";
-import { ABOUT_CHAT, ABOUT_PRIMARY_LINK } from "@/constants/about";
+import { WhatsAppLink } from "@/components/WhatsAppLink";
+import { ABOUT_CHAT } from "@/constants/about";
 import { cn } from "@/utils";
 
 const CLIENT_DELAY = 900;
@@ -125,17 +126,16 @@ export function AboutChat({ className }: { className?: string }) {
         </div>
 
         {/* A barra de digitar leva para o WhatsApp de verdade */}
-        <a
-          href={ABOUT_PRIMARY_LINK.href}
-          target="_blank"
-          rel="noopener noreferrer"
+        <WhatsAppLink
+          origin="sobre"
+          aria-label="Escrever para a SyncForge no WhatsApp"
           className="group m-2 mt-0 flex items-center gap-2 rounded-full bg-white py-1.5 pr-1.5 pl-4 text-sm text-neutral-400 shadow-sm transition-colors hover:text-neutral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]"
         >
           <span className="flex-1">{ABOUT_CHAT.placeholder}</span>
           <span className="flex size-9 items-center justify-center rounded-full bg-[#2459f5] text-white transition-transform group-hover:scale-105">
             <SendHorizontal className="size-4" />
           </span>
-        </a>
+        </WhatsAppLink>
       </PhoneFrame>
     </div>
   );

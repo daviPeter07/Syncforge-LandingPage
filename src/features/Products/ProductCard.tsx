@@ -1,6 +1,8 @@
 import { ArrowUpRight, Check } from "lucide-react";
 import { DeviceShowcase } from "@/components/DeviceMockups";
+import { WhatsappIcon } from "@/components/icons/WhatsappIcon";
 import { ImagePlaceholder } from "@/components/image-placeholder";
+import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { PRODUCT_STATUS_LABELS } from "@/constants/products";
 import type { ProductItem } from "@/types/products";
 import { cn } from "@/utils";
@@ -29,13 +31,9 @@ function StatusBadge({ product }: { product: ProductItem }) {
 /** Card grande, com a tela do sistema: usado para produtos disponíveis. */
 export function ProductCard({ product }: { product: ProductItem }) {
   return (
-    <a
-      href={product.cta.href}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`${product.cta.label}: ${product.name}`}
-      className="group block rounded-[1.9rem] border border-border/70 bg-card/80 p-3 shadow-[0_16px_40px_rgba(15,23,42,0.08)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#4d8cff]/45 hover:shadow-[0_24px_60px_rgba(36,89,245,0.16)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60 dark:border-white/10 dark:bg-card/55 dark:shadow-[0_20px_70px_rgba(0,0,0,0.35)] dark:hover:bg-card/70"
-    >
+    // O card inteiro leva ao site do produto (link "esticado" no CTA principal);
+    // o botão do WhatsApp fica por cima, com clique próprio.
+    <div className="group relative rounded-[1.9rem] border border-border/70 bg-card/80 p-3 shadow-[0_16px_40px_rgba(15,23,42,0.08)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#4d8cff]/45 hover:shadow-[0_24px_60px_rgba(36,89,245,0.16)] has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-[#4d8cff]/60 dark:border-white/10 dark:bg-card/55 dark:shadow-[0_20px_70px_rgba(0,0,0,0.35)] dark:hover:bg-card/70">
       <article className="grid items-center gap-2 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-8">
         <div className="relative overflow-hidden rounded-[1.4rem]">
           {product.screens ? (
@@ -86,20 +84,37 @@ export function ProductCard({ product }: { product: ProductItem }) {
             ))}
           </ul>
 
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-            <span className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#2459f5] px-6 text-sm font-semibold text-white transition-colors group-hover:bg-[#1d4bd6]">
-              {product.cta.label}
-              <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </span>
-            {product.priceNote ? (
-              <span className="text-center text-sm text-muted-foreground sm:text-left">
-                {product.priceNote}
-              </span>
+          {product.priceNote ? (
+            <p className="mt-6 text-sm font-medium text-foreground">
+              {product.priceNote}
+            </p>
+          ) : null}
+
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            {product.cta ? (
+              <a
+                href={product.cta.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#2459f5] px-6 text-sm font-semibold text-white transition-colors after:absolute after:inset-0 after:rounded-[1.9rem] group-hover:bg-[#1d4bd6] focus-visible:outline-none"
+              >
+                {product.cta.label}
+                <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </a>
+            ) : null}
+            {product.whatsapp ? (
+              <WhatsAppLink
+                origin={product.whatsapp.origin}
+                className="relative z-10 inline-flex h-11 items-center justify-center gap-2 rounded-full border border-border bg-background px-5 text-sm font-semibold text-foreground transition-colors hover:border-[#25d366] hover:text-[#128c4a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60 dark:border-white/15 dark:hover:text-[#4ade80]"
+              >
+                <WhatsappIcon className="size-4 text-[#25d366]" />
+                {product.whatsapp.label}
+              </WhatsAppLink>
             ) : null}
           </div>
         </div>
       </article>
-    </a>
+    </div>
   );
 }
 
@@ -108,11 +123,9 @@ export function UpcomingProductCard({ product }: { product: ProductItem }) {
   const Icon = product.icon;
 
   return (
-    <a
-      href={product.cta.href}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`${product.cta.label}: ${product.name}`}
+    <WhatsAppLink
+      origin={product.whatsapp?.origin ?? "sigem"}
+      aria-label={`${product.whatsapp?.label ?? "Saber mais"}: ${product.name}`}
       className="group flex flex-col gap-4 rounded-[1.4rem] border border-dashed border-border bg-card/40 p-5 transition-colors hover:border-[#4d8cff]/45 hover:bg-card/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60 sm:flex-row sm:items-center sm:gap-5 dark:border-white/15"
     >
       <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#4d8cff]/12 text-[#2459f5] dark:text-[#4d8cff]">
@@ -128,9 +141,9 @@ export function UpcomingProductCard({ product }: { product: ProductItem }) {
         <p className="mt-1 text-sm text-muted-foreground">{product.summary}</p>
       </div>
       <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#2459f5] dark:text-[#4d8cff]">
-        {product.cta.label}
+        {product.whatsapp?.label}
         <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
       </span>
-    </a>
+    </WhatsAppLink>
   );
 }

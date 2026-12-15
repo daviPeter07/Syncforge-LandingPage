@@ -3,11 +3,12 @@
 import { ArrowRight } from "lucide-react";
 import { WhatsappIcon } from "@/components/icons/WhatsappIcon";
 import { Reveal } from "@/components/Reveal";
+import { WhatsAppLink } from "@/components/WhatsAppLink";
 import {
-  ABOUT_PRIMARY_LINK,
   ABOUT_SECONDARY_LINK,
   ABOUT_SUMMARY,
   ABOUT_TITLE,
+  ABOUT_WHATSAPP_LABEL,
 } from "@/constants/about";
 import { AboutChat } from "./AboutChat";
 
@@ -27,15 +28,13 @@ export function About() {
           </p>
 
           <div className="mt-9 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:gap-6">
-            <a
-              href={ABOUT_PRIMARY_LINK.href}
-              target="_blank"
-              rel="noopener noreferrer"
+            <WhatsAppLink
+              origin="sobre"
               className="inline-flex h-13 items-center justify-center gap-2.5 rounded-full bg-[#2459f5] px-7 text-base font-semibold text-white shadow-[0_14px_40px_rgba(36,89,245,0.35)] transition-colors hover:bg-[#1d4bd6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60 focus-visible:ring-offset-2"
             >
               <WhatsappIcon className="size-5" />
-              {ABOUT_PRIMARY_LINK.label}
-            </a>
+              {ABOUT_WHATSAPP_LABEL}
+            </WhatsAppLink>
             <a
               href={ABOUT_SECONDARY_LINK.href}
               className="group inline-flex items-center justify-center gap-2 rounded-md text-sm font-semibold text-foreground transition-colors hover:text-[#4d8cff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60"
