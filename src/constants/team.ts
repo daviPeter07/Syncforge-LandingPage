@@ -1,5 +1,15 @@
 import type { TeamMember } from "@/types/team";
 
+export const TEAM_HEADING = {
+  eyebrow: "Equipe",
+  title: "Quem está por trás da SyncForge",
+  description:
+    "Conheça quem está à frente da SyncForge, cuidando da visão, das decisões e da transformação das ideias em algo que realmente funciona.",
+};
+
+/** Texto acima dos cards: o time ainda vai crescer. */
+export const TEAM_GROWTH_NOTE = "Nossa equipe para 2027";
+
 export const TEAM_MEMBERS: TeamMember[] = [
   {
     name: "Davi Peterson",
