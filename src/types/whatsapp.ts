@@ -9,5 +9,4 @@ export type WhatsAppOrigin =
   | "feedbacks"
   | "contato"
   | "flutuante"
-  | "barra-mobile"
   | "rodape";

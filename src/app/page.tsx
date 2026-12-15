@@ -1,10 +1,6 @@
 import nextDynamic from "next/dynamic";
-import { BackToTop } from "@/components/BackToTop";
 import { SiteBackground } from "@/components/SiteBackground";
-import {
-  MobileWhatsAppSpacer,
-  WhatsAppFloating,
-} from "@/components/WhatsAppFloating";
+import { WhatsAppFloating } from "@/components/WhatsAppFloating";
 import { Hero } from "@/features/Hero";
 import { Navbar } from "@/features/Navbar";
 
@@ -62,9 +58,6 @@ export default function HomePage() {
       </main>
 
       <Footer />
-      <MobileWhatsAppSpacer />
-      {/* No desktop o "voltar ao topo" fica acima do botão do WhatsApp; no celular, a barra basta. */}
-      <BackToTop className="bottom-24 max-md:hidden" />
       <WhatsAppFloating />
     </>
   );

@@ -23,7 +23,6 @@ export const WHATSAPP_MESSAGES = {
   feedbacks: GENERAL_MESSAGE,
   contato: GENERAL_MESSAGE,
   flutuante: GENERAL_MESSAGE,
-  "barra-mobile": GENERAL_MESSAGE,
   rodape: GENERAL_MESSAGE,
 } satisfies Record<WhatsAppOrigin, string>;
 
