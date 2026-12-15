@@ -59,8 +59,8 @@ export function AboutChat({ className }: { className?: string }) {
   return (
     <div ref={ref} className={className}>
       <PhoneFrame
-        className="mx-auto w-[290px] sm:w-[310px]"
-        screenClassName="flex h-[590px] flex-col bg-[#eef2fa]"
+        className="mx-auto w-[300px] sm:w-[310px]"
+        screenClassName="flex h-[600px] flex-col bg-[#eef2fa] sm:h-[630px]"
       >
         {/* Cabeçalho da conversa */}
         <div className="flex items-center gap-3 bg-[#1638b8] px-4 pt-7 pb-3 text-white">

@@ -1,12 +1,14 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { WhatsappIcon } from "@/components/icons/WhatsappIcon";
 import { Reveal } from "@/components/Reveal";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import {
+  ABOUT_HIGHLIGHTS,
   ABOUT_SECONDARY_LINK,
   ABOUT_SUMMARY,
+  ABOUT_TAGLINE,
   ABOUT_TITLE,
   ABOUT_WHATSAPP_LABEL,
 } from "@/constants/about";
@@ -25,6 +27,27 @@ export function About() {
           </h2>
           <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted-foreground">
             {ABOUT_SUMMARY}
+          </p>
+
+          <ul className="mt-8 grid gap-3 sm:grid-cols-2 sm:gap-4">
+            {ABOUT_HIGHLIGHTS.map((item) => (
+              <li
+                key={item}
+                className="flex items-start gap-3 rounded-2xl border border-border/70 bg-card/70 p-4 text-[0.95rem] font-medium leading-snug text-foreground dark:border-white/10 dark:bg-card/50"
+              >
+                <span
+                  aria-hidden
+                  className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#2459f5] text-white"
+                >
+                  <Check className="size-3.5" strokeWidth={3} />
+                </span>
+                {item}
+              </li>
+            ))}
+          </ul>
+
+          <p className="mt-8 border-l-2 border-[#2459f5] pl-4 text-lg font-semibold tracking-[-0.01em] text-foreground dark:border-[#4d8cff]">
+            {ABOUT_TAGLINE}
           </p>
 
           <div className="mt-9 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:gap-6">
