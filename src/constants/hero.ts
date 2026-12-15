@@ -19,7 +19,8 @@ export const HERO_ANNOUNCEMENT = {
 export const HERO_SUBTITLE =
   "Software house de Manaus. Criamos sistemas sob medida, temos produtos próprios e damos consultoria, para empresas e para você.";
 
-export const HERO_TRUST_TEXT = "Negócios que já confiam na SyncForge";
+// Vem depois do total de clientes (CLIENTS_COUNT_LABEL).
+export const HERO_TRUST_TEXT = "já confiam na SyncForge";
 
 // Órbitas: os três jeitos de trabalhar da SyncForge e o que ela cria.
 // Órbita interna: software sob medida. Órbita externa: produtos, consultoria e automação.
