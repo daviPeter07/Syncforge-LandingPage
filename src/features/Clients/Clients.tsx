@@ -68,8 +68,17 @@ function ServiceTag({ service }: { service: string }) {
   );
 }
 
-/** Nome e ramo do cliente; a linha inteira leva ao site ou Instagram dele. */
-function ClientSignature({ client }: { client: Testimonial }) {
+/**
+ * Rodapé do card: faixa de altura fixa, colada embaixo e com linha em cima.
+ * A faixa inteira leva ao site ou Instagram do cliente.
+ */
+function ClientSignature({
+  client,
+  className,
+}: {
+  client: Testimonial;
+  className?: string;
+}) {
   const isInstagram = client.website.includes("instagram.com");
 
   return (
@@ -78,12 +87,15 @@ function ClientSignature({ client }: { client: Testimonial }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${client.name}: ${isInstagram ? "ver Instagram" : "visitar site"}`}
-      className="group/link -m-2 flex items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-[#4d8cff]/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60"
+      className={cn(
+        "group/link flex h-[5.5rem] items-center gap-3 border-t border-border/70 transition-colors hover:bg-[#4d8cff]/8 focus-visible:bg-[#4d8cff]/8 focus-visible:outline-none dark:border-white/10",
+        className,
+      )}
     >
       <ClientAvatar client={client} className="size-11" />
       <div className="min-w-0 flex-1">
-        <p className="font-semibold text-foreground">{client.name}</p>
-        <p className="text-sm leading-snug text-muted-foreground">
+        <p className="truncate font-semibold text-foreground">{client.name}</p>
+        <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">
           {client.role}
         </p>
       </div>
@@ -100,10 +112,10 @@ function FeaturedCard({ client }: { client: Testimonial }) {
   const textId = useId();
 
   return (
-    <figure className="flex h-full flex-col rounded-[1.75rem] border border-border/70 bg-card/80 p-6 shadow-[0_16px_40px_rgba(15,23,42,0.06)] sm:p-7 dark:border-white/10 dark:bg-card/55">
-      <ServiceTag service={client.service} />
-      <blockquote className="mt-5 flex-1">
-        <p className="text-pretty text-xl font-semibold leading-snug tracking-[-0.01em] text-foreground">
+    <figure className="flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-border/70 bg-card/80 shadow-[0_16px_40px_rgba(15,23,42,0.06)] dark:border-white/10 dark:bg-card/55">
+      <blockquote className="flex-1 p-6 sm:p-7">
+        <ServiceTag service={client.service} />
+        <p className="mt-5 text-pretty text-xl font-semibold leading-snug tracking-[-0.01em] text-foreground">
           “{client.highlight}”
         </p>
         <p
@@ -125,8 +137,8 @@ function FeaturedCard({ client }: { client: Testimonial }) {
           {open ? "ler menos" : "ler mais"}
         </button>
       </blockquote>
-      <figcaption className="mt-6 border-t border-border/60 pt-5 dark:border-white/10">
-        <ClientSignature client={client} />
+      <figcaption>
+        <ClientSignature client={client} className="px-6 sm:px-7" />
       </figcaption>
     </figure>
   );
@@ -135,13 +147,15 @@ function FeaturedCard({ client }: { client: Testimonial }) {
 /** Depoimento completo, dentro do modal "ver todos". */
 function ListItem({ client }: { client: Testimonial }) {
   return (
-    <figure className="rounded-2xl border border-border/70 p-5 dark:border-white/10">
-      <ServiceTag service={client.service} />
-      <blockquote className="mt-3 text-sm leading-relaxed text-foreground">
-        “{client.message}”
-      </blockquote>
-      <figcaption className="mt-4">
-        <ClientSignature client={client} />
+    <figure className="flex flex-col overflow-hidden rounded-2xl border border-border/70 dark:border-white/10">
+      <div className="flex-1 p-5">
+        <ServiceTag service={client.service} />
+        <blockquote className="mt-3 text-sm leading-relaxed text-foreground">
+          “{client.message}”
+        </blockquote>
+      </div>
+      <figcaption>
+        <ClientSignature client={client} className="px-5" />
       </figcaption>
     </figure>
   );
@@ -183,7 +197,7 @@ export function Clients() {
               className="inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-[#2459f5] px-7 text-sm font-semibold text-white shadow-[0_14px_40px_rgba(36,89,245,0.3)] transition-colors hover:bg-[#1d4bd6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff] focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:w-auto"
             >
               <WhatsappIcon className="size-5" />
-              Quero um projeto assim
+              Falar no WhatsApp
             </WhatsAppLink>
 
             {OTHERS.length > 0 ? (
@@ -212,7 +226,7 @@ export function Clients() {
                       <X className="size-4" />
                     </DialogClose>
                   </div>
-                  <div className="grid grid-cols-1 gap-4 overflow-y-auto p-6 sm:grid-cols-2">
+                  <div className="grid auto-rows-max grid-cols-1 gap-4 overflow-y-auto p-6 sm:grid-cols-2">
                     {OTHERS.map((client) => (
                       <ListItem key={client.name} client={client} />
                     ))}
