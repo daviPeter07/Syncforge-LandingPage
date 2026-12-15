@@ -68,29 +68,29 @@ function ServiceTag({ service }: { service: string }) {
   );
 }
 
-/** Nome, ramo e link do cliente, no pé de cada depoimento. */
+/** Nome e ramo do cliente; a linha inteira leva ao site ou Instagram dele. */
 function ClientSignature({ client }: { client: Testimonial }) {
   const isInstagram = client.website.includes("instagram.com");
 
   return (
-    <div className="flex items-center gap-3">
+    <a
+      href={client.website}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${client.name}: ${isInstagram ? "ver Instagram" : "visitar site"}`}
+      className="group/link -m-2 flex items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-[#4d8cff]/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60"
+    >
       <ClientAvatar client={client} className="size-11" />
       <div className="min-w-0 flex-1">
-        <p className="truncate font-semibold text-foreground">{client.name}</p>
+        <p className="font-semibold text-foreground">{client.name}</p>
         <p className="text-sm leading-snug text-muted-foreground">
           {client.role}
         </p>
       </div>
-      <a
-        href={client.website}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`${isInstagram ? "Instagram" : "Site"} da ${client.name}`}
-        className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-[#4d8cff]/10 hover:text-[#2459f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60 dark:hover:text-[#9ec0ff]"
-      >
-        <ArrowUpRight className="size-4" />
-      </a>
-    </div>
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors group-hover/link:bg-[#4d8cff]/12 group-hover/link:text-[#2459f5] dark:group-hover/link:text-[#9ec0ff]">
+        <ArrowUpRight className="size-4 transition-transform group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
+      </span>
+    </a>
   );
 }
 
