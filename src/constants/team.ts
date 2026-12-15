@@ -13,8 +13,8 @@ export const TEAM_GROWTH_NOTE = "Nossa equipe para 2027";
 export const TEAM_MEMBERS: TeamMember[] = [
   {
     name: "Davi Peterson",
-    role: "Founder e Desenvolvedor",
-    bio: "Comanda a direção da SyncForge, define prioridades com visão de negócio e transforma requisitos em entregas claras, funcionais e alinhadas ao que realmente importa para o projeto.",
+    role: "Diretor de tecnologia",
+    bio: "Define os rumos técnicos da SyncForge e transforma ideias em sistemas que funcionam.",
     image: "/team/davi-peterson.jpg",
     socials: [
       { type: "linkedin", url: "https://www.linkedin.com/in/davipeterson/" },
