@@ -33,14 +33,28 @@ export function whatsAppHref(origin: WhatsAppOrigin) {
 /** Link geral, para páginas fora da home. */
 export const CONTACT_WHATSAPP_HREF = buildWhatsAppHref(GENERAL_MESSAGE);
 
-/** Bloco final da home. */
+/** Bloco final da home. Os passos resumem a resposta do FAQ "Como funciona...". */
 export const CONTACT_CTA = {
   title: "Conta pra gente o que você precisa",
-  description:
-    "Fala direto com quem desenvolve, pelo WhatsApp. Se preferir, responda umas perguntas rápidas e a gente indica o melhor caminho.",
+  description: "Você fala direto com quem desenvolve, pelo WhatsApp.",
   whatsappLabel: "Falar no WhatsApp",
   diagnosis: {
     label: "Prefiro responder o diagnóstico",
     href: "/consulta",
   },
+  stepsTitle: "Depois do primeiro oi",
+  steps: [
+    {
+      title: "Você conta o que precisa",
+      text: "Pelo WhatsApp ou pelo diagnóstico guiado.",
+    },
+    {
+      title: "Recebe uma proposta",
+      text: "Com o que será feito, o valor e o prazo.",
+    },
+    {
+      title: "Começamos por etapas",
+      text: "E você acompanha cada entrega.",
+    },
+  ],
 };
