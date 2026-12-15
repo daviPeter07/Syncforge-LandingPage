@@ -46,7 +46,7 @@ Adding a service means touching the `ServiceId` union, `constants/services.ts`, 
 
 ### Products
 
-SyncForge's own products (SIGEM, Mastermind) are a section of the home page (`#produtos`), not a separate page: `constants/products.ts` → `features/Products/Products.tsx` → `ProductCard`. Adding a product = adding an item to `PRODUCTS` (the footer lists them automatically). `/produtos` redirects to `/#produtos` via `next.config.ts`.
+SyncForge's own products (Operis, available; SIGEM, coming in 2027) are a section of the home page (`#produtos`), not a separate page: `constants/products.ts` → `features/Products/Products.tsx`. Products with `status: "available"` render as a large featured `ProductCard`; `coming-soon` ones render as a compact `UpcomingProductCard` strip. Adding a product = adding an item to `PRODUCTS` (the footer lists them automatically). `/produtos` redirects to `/#produtos` via `next.config.ts`.
 
 ### Blog (the only backend feature)
 

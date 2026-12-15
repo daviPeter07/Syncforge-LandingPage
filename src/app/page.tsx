@@ -1,6 +1,6 @@
 import nextDynamic from "next/dynamic";
-import { BackToTop } from "@/components/BackToTop";
 import { SiteBackground } from "@/components/SiteBackground";
+import { WhatsAppFloating } from "@/components/WhatsAppFloating";
 import { Hero } from "@/features/Hero";
 import { Navbar } from "@/features/Navbar";
 
@@ -8,6 +8,10 @@ export const dynamic = "force-dynamic";
 
 const About = nextDynamic(
   () => import("@/features/About").then((mod) => mod.About),
+  { ssr: true },
+);
+const WhatWeDo = nextDynamic(
+  () => import("@/features/WhatWeDo").then((mod) => mod.WhatWeDo),
   { ssr: true },
 );
 const Products = nextDynamic(
@@ -45,6 +49,7 @@ export default function HomePage() {
       <main className="relative">
         <Hero />
         <About />
+        <WhatWeDo />
         <Products />
         <Team />
         <Clients />
@@ -53,7 +58,7 @@ export default function HomePage() {
       </main>
 
       <Footer />
-      <BackToTop />
+      <WhatsAppFloating />
     </>
   );
 }

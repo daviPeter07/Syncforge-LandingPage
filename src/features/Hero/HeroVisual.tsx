@@ -1,14 +1,8 @@
 "use client";
 
-import { CheckCircle2 } from "lucide-react";
-import { motion } from "motion/react";
 import { OrbitingCircles } from "@/components/magicui/orbiting-circles";
 import { SyncForgeLogo } from "@/components/SyncForgeLogo";
-import {
-  HERO_FLOATING_BADGES,
-  HERO_INNER_ORBIT,
-  HERO_OUTER_ORBIT,
-} from "@/constants/hero";
+import { HERO_INNER_ORBIT, HERO_OUTER_ORBIT } from "@/constants/hero";
 import type { HeroOrbitItem } from "@/types/hero";
 import { cn } from "@/utils";
 
@@ -52,7 +46,8 @@ function OrbitRing({
 }
 
 /**
- * Logo da SyncForge no centro, com as áreas que atendemos orbitando em volta.
+ * Logo da SyncForge no centro, com o que ela cria orbitando em volta.
+ * Sem textos: a mensagem fica no título e no subtítulo, ao lado.
  */
 export function HeroVisual({ className }: { className?: string }) {
   return (
@@ -78,31 +73,6 @@ export function HeroVisual({ className }: { className?: string }) {
       />
 
       <SyncForgeLogo className="relative z-10 size-40 cursor-pointer" />
-
-      {HERO_FLOATING_BADGES.map((badge, i) => (
-        <motion.div
-          key={badge.title}
-          animate={{ y: [0, -8, 0] }}
-          transition={{
-            duration: 4,
-            delay: i * 1.2,
-            ease: "easeInOut",
-            repeat: Infinity,
-          }}
-          className={cn(
-            "absolute hidden items-center gap-3 sm:flex rounded-2xl border border-border/60 bg-white/90 px-4 py-3 shadow-[0_12px_32px_rgba(15,23,42,0.12)] backdrop-blur-xl dark:bg-card/80 dark:shadow-[0_20px_50px_rgba(0,0,0,0.35)]",
-            i === 0 ? "top-6 -left-10" : "-right-8 bottom-10",
-          )}
-        >
-          <CheckCircle2 className="size-5 shrink-0 text-emerald-500 dark:text-emerald-400" />
-          <div className="text-left">
-            <p className="text-sm font-semibold text-foreground">
-              {badge.title}
-            </p>
-            <p className="text-xs text-muted-foreground">{badge.description}</p>
-          </div>
-        </motion.div>
-      ))}
     </div>
   );
 }

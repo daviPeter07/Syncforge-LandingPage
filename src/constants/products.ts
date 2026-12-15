@@ -1,5 +1,4 @@
-import { Blocks, Settings2, Wallet } from "lucide-react";
-import { buildWhatsAppHref } from "@/constants/contact";
+import { Blocks, Store } from "lucide-react";
 import type { ProductItem, ProductStatus } from "@/types/products";
 
 export const PRODUCT_STATUS_LABELS: Record<ProductStatus, string> = {
@@ -7,57 +6,45 @@ export const PRODUCT_STATUS_LABELS: Record<ProductStatus, string> = {
   "coming-soon": "Em breve",
 };
 
+// Produtos disponíveis aparecem em destaque; os "em breve" ficam numa faixa compacta abaixo.
 export const PRODUCTS: ProductItem[] = [
+  {
+    id: "operis",
+    name: "Operis",
+    category: "Sistema de gestão",
+    status: "available",
+    summary:
+      "Registre a venda e o Operis baixa o estoque e gera as parcelas do crediário. Tudo num sistema só, no computador ou no celular, sem instalar nada.",
+    tags: [
+      "Vendas no PIX, cartão e crediário",
+      "Estoque que se atualiza sozinho",
+      "Contas a pagar e a receber",
+      "Cupom na impressora térmica",
+    ],
+    icon: Store,
+    screens: {
+      desktop: "/products/operis-desktop.webp",
+      mobile: "/products/operis-mobile.webp",
+      alt: "Painel do Operis com vendas, lucro, contas a receber e contas a pagar do mês",
+      url: "dgcomputer.com.br/operis",
+    },
+    priceNote: "A partir de R$ 30 por mês",
+    cta: {
+      label: "Conhecer o Operis",
+      href: "https://www.dgcomputer.com.br/operis/",
+    },
+    whatsapp: { label: "Tirar dúvidas no WhatsApp", origin: "operis" },
+  },
   {
     id: "sigem",
     name: "SIGEM",
     category: "Gestão empresarial (ERP)",
     status: "coming-soon",
+    launchYear: "2027",
     summary:
-      "Organiza a sua empresa em um só lugar: vendas no caixa, controle de estoque e contas a pagar e a receber, tudo conectado. Você contrata só as partes de que precisa.",
-    tags: ["Vendas e caixa", "Estoque", "Financeiro"],
+      "Um sistema de gestão mais completo para pequenas e médias empresas, com lançamento previsto para 2027.",
+    tags: [],
     icon: Blocks,
-    cta: {
-      label: "Quero saber mais",
-      href: buildWhatsAppHref(
-        "Olá, vim pelo site da SyncForge e quero saber mais sobre o SIGEM.",
-      ),
-    },
-  },
-  {
-    id: "operis",
-    name: "Operis",
-    category: "Gestão de operações",
-    status: "available",
-    summary:
-      "Sistema completo para gestão de operações da sua empresa: ordens de serviço, controle de equipes e relatórios em um só lugar.",
-    tags: ["Ordens de serviço", "Equipes", "Relatórios"],
-    icon: Settings2,
-    image: {
-      src: "/products/og-image.png",
-      alt: "Tela do Operis",
-    },
-    cta: {
-      label: "Acessar",
-      href: "https://www.dgcomputer.com.br/operis/",
-    },
-  },
-  {
-    id: "mastermind",
-    name: "Mastermind",
-    category: "Finanças pessoais",
-    status: "available",
-    summary:
-      "Acompanhe seus gastos e ganhos de forma simples e registre tudo pelo Telegram, de onde estiver.",
-    tags: ["Controle de gastos", "Bot no Telegram", "Histórico"],
-    icon: Wallet,
-    image: {
-      src: "/products/mastermind.png",
-      alt: "Tela do Mastermind",
-    },
-    cta: {
-      label: "Acessar",
-      href: "https://mastermind-frontend-hyo7.onrender.com/",
-    },
+    whatsapp: { label: "Quero ser avisado", origin: "sigem" },
   },
 ];

@@ -4,13 +4,18 @@ import { ArrowRight, ChevronDown } from "lucide-react";
 import { motion } from "motion/react";
 import { WhatsappIcon } from "@/components/icons/WhatsappIcon";
 import { AvatarCircles } from "@/components/magicui/avatar-circles";
-import { InteractiveHoverButton } from "@/components/magicui/interactive-hover-button";
 import { Reveal } from "@/components/Reveal";
-import { AVATAR_URLS } from "@/constants/clients";
-import { CONTACT_WHATSAPP_HREF } from "@/constants/contact";
-import { HERO_ANNOUNCEMENT, HERO_TRUST_TEXT } from "@/constants/hero";
+import { WhatsAppLink } from "@/components/WhatsAppLink";
+import { AVATAR_URLS, CLIENTS_COUNT_LABEL } from "@/constants/clients";
+import {
+  HERO_ANNOUNCEMENT,
+  HERO_SUBTITLE,
+  HERO_TRUST_TEXT,
+} from "@/constants/hero";
 import { useSmoothScroll } from "@/hooks/use-smooth-scroll";
 import { HeroVisual } from "./HeroVisual";
+
+const HERO_AVATAR_LIMIT = 5;
 
 export function Hero() {
   const { scrollToId } = useSmoothScroll();
@@ -49,45 +54,49 @@ export function Hero() {
 
           <Reveal delay={0.2}>
             <p className="mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Vendas, estoque, contas e clientes organizados em um só lugar.
-              Você conta como funciona a sua empresa e a gente cria a solução,
-              explicando tudo de forma simples.
+              {HERO_SUBTITLE}
             </p>
           </Reveal>
 
           <Reveal delay={0.3} className="w-full sm:w-auto">
             <div className="mt-9 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center lg:justify-start">
-              <InteractiveHoverButton
-                text="Começar meu projeto"
-                className="h-12 w-full border-[#4d8cff]/50 px-8 py-0 text-sm sm:w-auto shadow-[0_0_40px_rgba(77,140,255,0.25)]"
-                onClick={() => {
-                  window.location.href = "/consulta";
-                }}
-              />
+              <WhatsAppLink
+                origin="hero"
+                className="inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-[#2459f5] px-8 text-sm font-semibold text-white shadow-[0_14px_40px_rgba(36,89,245,0.4)] transition-colors hover:bg-[#1d4bd6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              >
+                <WhatsappIcon className="size-5" />
+                Falar no WhatsApp
+              </WhatsAppLink>
 
               <a
-                href={CONTACT_WHATSAPP_HREF}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-border/70 bg-card/50 px-6 text-sm font-semibold text-foreground backdrop-blur-sm transition-colors hover:border-emerald-500/50 hover:bg-emerald-500/10"
+                href="/consulta"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-border bg-transparent px-6 text-sm font-semibold text-foreground transition-colors hover:border-[#4d8cff] hover:text-[#2459f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60 dark:border-white/20 dark:hover:text-[#9ec0ff]"
               >
-                <WhatsappIcon className="size-4 text-emerald-500" />
-                Falar no WhatsApp
+                Começar meu projeto
+                <ArrowRight className="size-4" />
               </a>
             </div>
           </Reveal>
 
           <Reveal delay={0.4}>
             <div className="mt-10 flex items-center gap-4">
-              <AvatarCircles avatarUrls={AVATAR_URLS} />
+              {/* Poucos logos + contador: a fileira cabe ao lado do texto no celular. */}
+              <AvatarCircles
+                className="shrink-0"
+                avatarUrls={AVATAR_URLS.slice(0, HERO_AVATAR_LIMIT)}
+              />
               <p className="text-left text-sm text-muted-foreground">
+                <strong className="font-semibold text-foreground">
+                  {CLIENTS_COUNT_LABEL} clientes
+                </strong>{" "}
                 {HERO_TRUST_TEXT}
               </p>
             </div>
           </Reveal>
         </div>
 
-        <Reveal delay={0.2} className="flex justify-center">
+        {/* No celular o círculo ficava abaixo da dobra e cortado: só aparece do sm em diante. */}
+        <Reveal delay={0.2} className="hidden justify-center sm:flex">
           {/* O visual tem 440px fixos (raios da órbita em px); a caixa externa
               reserva o tamanho já escalado para não estourar o grid. */}
           <div className="relative size-[300px] sm:size-[400px] lg:size-[440px]">

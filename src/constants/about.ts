@@ -1,34 +1,53 @@
-import type { AboutLink, AboutPillar } from "@/types/about";
+import type { AboutChatMessage, AboutLink } from "@/types/about";
 
-export const ABOUT_PARAGRAPHS: string[] = [
-  "A SyncForge é uma empresa de Manaus (AM) que cria sistemas e sites para ajudar negócios a se organizar, vender mais e perder menos tempo com tarefas manuais.",
-  "Trabalhamos de dois jeitos: com sistemas prontos para usar, como o SIGEM, e com projetos feitos do zero para a rotina da sua empresa. Você não precisa entender de tecnologia: a gente explica tudo de forma simples.",
+export const ABOUT_TITLE = "A tecnologia trabalhando a favor do seu negócio.";
+
+export const ABOUT_SUMMARY =
+  "Somos uma software house do Coroado, em Manaus. Explicamos tudo sem tecniquês.";
+
+/** Diferenciais exibidos com check, entre o texto e os CTAs. */
+export const ABOUT_HIGHLIGHTS = [
+  "Preço e prazo combinados antes de começar",
+  "Pagamento por etapas",
+  "Suporte depois da entrega",
+  "Você conversa direto com quem desenvolve",
 ];
 
-export const ABOUT_LINKS: AboutLink[] = [
-  { label: "Ver produtos", href: "#produtos" },
-  { label: "Contar minha ideia", href: "/consulta" },
-];
+/** Frase de fechamento, entre os diferenciais e os CTAs. */
+export const ABOUT_TAGLINE = "Feito com você, do primeiro papo à entrega.";
 
-export const ABOUT_PILLARS: AboutPillar[] = [
-  {
-    title: "Tudo combinado antes",
-    description:
-      "Explicamos o que será feito, quanto custa e quando fica pronto. Sem surpresas.",
-  },
-  {
-    title: "Cabe no seu bolso",
-    description:
-      "Dá para começar pelo essencial e pagar por etapas, no ritmo da sua empresa.",
-  },
-  {
-    title: "Não sumimos depois",
-    description:
-      "Depois da entrega, seguimos por perto para tirar dúvidas e resolver problemas.",
-  },
-  {
-    title: "Cresce junto com você",
-    description:
-      "O sistema ganha novas funções conforme o negócio cresce, sem começar do zero.",
-  },
-];
+/** Botão principal: abre o WhatsApp (origem "sobre"). */
+export const ABOUT_WHATSAPP_LABEL = "Conversar no WhatsApp";
+
+export const ABOUT_SECONDARY_LINK: AboutLink = {
+  label: "Fazer o diagnóstico",
+  href: "/consulta",
+};
+
+// Conversa ilustrativa. As respostas vêm do FAQ (constants/faq.ts) e não repetem
+// os diferenciais, que já aparecem ao lado do celular.
+export const ABOUT_CHAT = {
+  name: "SyncForge",
+  status: "online",
+  placeholder: "Escreva sua mensagem",
+  messages: [
+    {
+      from: "client",
+      text: "Oi! Não entendo nada de tecnologia. Vocês conseguem me ajudar?",
+    },
+    {
+      from: "syncforge",
+      text: "Conseguimos! Você explica o seu negócio do seu jeito e a gente transforma isso em sistema ou site.",
+    },
+    { from: "client", text: "Dá para começar com algo simples?" },
+    {
+      from: "syncforge",
+      text: "Dá sim. Começamos pelo essencial, e o sistema cresce junto com o seu negócio.",
+    },
+    { from: "client", text: "E quanto tempo leva?" },
+    {
+      from: "syncforge",
+      text: "Depende do tamanho. Muitas vezes dá para usar uma primeira versão antes de tudo ficar pronto.",
+    },
+  ] satisfies AboutChatMessage[],
+};

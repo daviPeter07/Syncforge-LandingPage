@@ -3,7 +3,7 @@ export interface AboutLink {
   href: string;
 }
 
-export interface AboutPillar {
-  title: string;
-  description: string;
+export interface AboutChatMessage {
+  from: "client" | "syncforge";
+  text: string;
 }

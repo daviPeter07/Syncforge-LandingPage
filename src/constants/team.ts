@@ -1,10 +1,20 @@
 import type { TeamMember } from "@/types/team";
 
+export const TEAM_HEADING = {
+  eyebrow: "Equipe",
+  title: "Quem está por trás da SyncForge",
+  description:
+    "Os profissionais que conduzem a estratégia e a execução de cada projeto.",
+};
+
+/** Texto acima dos cards: o time ainda vai crescer. */
+export const TEAM_GROWTH_NOTE = "Nossa equipe para 2027";
+
 export const TEAM_MEMBERS: TeamMember[] = [
   {
     name: "Davi Peterson",
-    role: "Founder e Desenvolvedor",
-    bio: "Comanda a direção da SyncForge, define prioridades com visão de negócio e transforma requisitos em entregas claras, funcionais e alinhadas ao que realmente importa para o projeto.",
+    role: "Diretor de tecnologia",
+    bio: "Lidera a arquitetura e a engenharia dos projetos da SyncForge, do planejamento à entrega.",
     image: "/team/davi-peterson.jpg",
     socials: [
       { type: "linkedin", url: "https://www.linkedin.com/in/davipeterson/" },
