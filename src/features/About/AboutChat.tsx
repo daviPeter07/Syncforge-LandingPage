@@ -12,12 +12,10 @@ import { useEffect, useRef, useState } from "react";
 import { PhoneFrame } from "@/components/DeviceMockups";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { ABOUT_CHAT } from "@/constants/about";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/utils";
 
 const CLIENT_DELAY = 900;
 const TYPING_DELAY = 1300;
-const MOBILE_MESSAGES = 4;
 
 /**
  * Celular com uma conversa no estilo WhatsApp. As mensagens aparecem uma a uma
@@ -27,11 +25,7 @@ export function AboutChat({ className }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.4 });
   const reduceMotion = useReducedMotion();
-  // No celular a conversa para na 4ª mensagem, para o aparelho ficar mais curto.
-  const isMobile = useIsMobile();
-  const messages = isMobile
-    ? ABOUT_CHAT.messages.slice(0, MOBILE_MESSAGES)
-    : ABOUT_CHAT.messages;
+  const messages = ABOUT_CHAT.messages;
   const total = messages.length;
   const [shown, setShown] = useState(0);
   const [typing, setTyping] = useState(false);
@@ -66,8 +60,8 @@ export function AboutChat({ className }: { className?: string }) {
   return (
     <div ref={ref} className={className}>
       <PhoneFrame
-        className="mx-auto w-[290px] sm:w-[310px]"
-        screenClassName="flex h-[500px] flex-col bg-[#eef2fa] sm:h-[630px]"
+        className="mx-auto w-[310px]"
+        screenClassName="flex h-[630px] flex-col bg-[#eef2fa]"
       >
         {/* Cabeçalho da conversa */}
         <div className="flex items-center gap-3 bg-[#1638b8] px-4 pt-7 pb-3 text-white">
