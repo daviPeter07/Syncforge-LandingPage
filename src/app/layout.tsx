@@ -4,7 +4,12 @@ import { Geist_Mono, Poppins } from "next/font/google";
 import { JsonLd } from "@/components/JsonLd";
 import { Providers } from "@/components/Providers";
 import { FAQ_ITEMS } from "@/constants/faq";
-import { SEO_DESCRIPTION, SEO_TITLE, SOCIAL_IMAGE_ALT } from "@/constants/seo";
+import {
+  BUSINESS_LOCATION,
+  SEO_DESCRIPTION,
+  SEO_TITLE,
+  SOCIAL_IMAGE_ALT,
+} from "@/constants/seo";
 import { getSiteUrl } from "@/lib/seo";
 import "./globals.css";
 
@@ -12,15 +17,37 @@ const siteUrl = getSiteUrl();
 
 const organizationStructuredData = {
   "@context": "https://schema.org",
-  "@type": "Organization",
+  // ProfessionalService é um LocalBusiness: ajuda nas buscas locais ("perto de mim").
+  "@type": ["Organization", "ProfessionalService"],
+  "@id": `${siteUrl}/#organization`,
   name: "SyncForge",
+  alternateName: ["SyncForge Software House", "SyncForge Manaus"],
   url: siteUrl,
+  image: `${siteUrl}/opengraph-image`,
   logo: `${siteUrl}/syncforge.png`,
   description: SEO_DESCRIPTION,
   email: "contato.syncforge@gmail.com",
   telephone: "+55-92-98628-0305",
   sameAs: ["https://www.instagram.com/syncforge.company/"],
-  areaServed: "BR",
+  areaServed: [
+    { "@type": "City", name: BUSINESS_LOCATION.city },
+    ...[
+      BUSINESS_LOCATION.neighborhood,
+      ...BUSINESS_LOCATION.nearbyNeighborhoods,
+    ].map((name) => ({
+      "@type": "Place",
+      name: `${name}, ${BUSINESS_LOCATION.city} - ${BUSINESS_LOCATION.state}`,
+    })),
+    { "@type": "Country", name: "Brasil" },
+  ],
+  knowsAbout: [
+    "Desenvolvimento de software sob medida",
+    "Sistemas de gestão (ERP)",
+    "PDV e controle de estoque",
+    "CRM",
+    "Automação de processos e bots para WhatsApp",
+    "Criação de sites e landing pages",
+  ],
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "customer service",
@@ -31,8 +58,8 @@ const organizationStructuredData = {
   address: {
     "@type": "PostalAddress",
     addressCountry: "BR",
-    addressRegion: "AM",
-    addressLocality: "Manaus",
+    addressRegion: BUSINESS_LOCATION.state,
+    addressLocality: BUSINESS_LOCATION.city,
   },
 };
 
@@ -42,6 +69,7 @@ const websiteStructuredData = {
   name: "SyncForge",
   url: siteUrl,
   inLanguage: "pt-BR",
+  publisher: { "@id": `${siteUrl}/#organization` },
 };
 
 const faqStructuredData = {
@@ -102,11 +130,16 @@ export const metadata: Metadata = {
     "Software sob medida",
     "Desenvolvimento de software em Manaus",
     "Empresa de software Manaus",
+    "Software house em Manaus",
+    "Consultoria em desenvolvimento de software",
+    "Software house B2B e B2C",
+    "Software house Zona Leste Manaus",
+    "Desenvolvedor de sistemas no Coroado",
     "Sistema sob medida",
     "Sistema para empresas",
     "Sistema de gestão para pequenas empresas",
-    "SIGEM",
     "Operis",
+    "Sistema de vendas e estoque",
     "CRM",
     "ERP",
     "PDV",

@@ -12,6 +12,7 @@ import {
   CONTACT_WHATSAPP_HREF,
 } from "@/constants/contact";
 import { PRODUCTS } from "@/constants/products";
+import { BUSINESS_LOCATION, BUSINESS_LOCATION_LABEL } from "@/constants/seo";
 import { useSmoothScroll } from "@/hooks/use-smooth-scroll";
 
 const PRODUCT_LINKS = PRODUCTS.map((product) => ({
@@ -23,6 +24,7 @@ const SECTIONS = {
   navegar: [
     { label: "Início", href: "#inicio" },
     { label: "Sobre", href: "#sobre" },
+    { label: "Serviços", href: "#o-que-fazemos" },
     { label: "Produtos", href: "#produtos" },
   ],
   empresa: [
@@ -143,9 +145,16 @@ export function Footer() {
             </Link>
 
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">
-              Studio digital focado em software sob medida, landing pages e
-              soluções digitais para empresas, comércios e profissionais que
-              querem crescer com mais organização.
+              Software house de Manaus, no {BUSINESS_LOCATION.neighborhood} (
+              {BUSINESS_LOCATION.zone}). Criamos sistemas, sites e automações
+              sob medida para empresas e comércios que querem crescer com mais
+              organização.
+            </p>
+            <p className="mt-3 max-w-sm text-xs leading-relaxed text-muted-foreground/80">
+              Atendemos o {BUSINESS_LOCATION.neighborhood} e bairros próximos,
+              como{" "}
+              {BUSINESS_LOCATION.nearbyNeighborhoods.slice(0, 5).join(", ")}, e
+              clientes de todo o Brasil online.
             </p>
 
             <ul className="mt-6 space-y-2.5 text-sm">
@@ -171,7 +180,7 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-2.5 text-muted-foreground">
                 <MapPin className="size-4 text-[#4d8cff]" />
-                Manaus, AM - Brasil
+                {BUSINESS_LOCATION_LABEL}
               </li>
             </ul>
           </div>

@@ -6,6 +6,7 @@ import {
   CONTACT_EMAIL_HREF,
   CONTACT_WHATSAPP_HREF,
 } from "@/constants/contact";
+import { BUSINESS_LOCATION_LABEL } from "@/constants/seo";
 
 const items = [
   {
@@ -23,7 +24,7 @@ const items = [
   {
     icon: MapPin,
     label: "Localização",
-    value: "Manaus, AM - Brasil",
+    value: BUSINESS_LOCATION_LABEL,
   },
 ];
 
