@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 
-export type ProductId = "sigem" | "operis" | "mastermind";
+export type ProductId = "operis" | "sigem";
 
 export type ProductStatus = "available" | "coming-soon";
 
@@ -12,6 +12,9 @@ export interface ProductItem {
   summary: string;
   tags: string[];
   icon: LucideIcon;
-  image?: { src: string; alt: string };
+  /** Telas do sistema, exibidas em mockup de computador e celular. */
+  screens?: { desktop: string; mobile?: string; alt: string; url?: string };
+  /** Texto curto de preço ou condição, exibido no card de destaque. */
+  priceNote?: string;
   cta: { label: string; href: string };
 }

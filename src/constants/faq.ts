@@ -34,9 +34,9 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     category: "Produtos",
-    question: "O que é o SIGEM e quando ele fica disponível?",
+    question: "O que é o Operis e para que tipo de empresa ele serve?",
     answer:
-      "O SIGEM é o nosso sistema de gestão para pequenas e médias empresas. Ele junta vendas no caixa, estoque e contas a pagar e a receber em um só lugar, e você contrata só as partes de que precisa. Ele está em desenvolvimento: fale com a gente pelo WhatsApp para saber mais.",
+      "O Operis é o nosso sistema de gestão pronto para usar, pensado para lojas e comércios que vendem, prestam serviço ou trabalham com crediário. Você registra a venda e ele baixa o estoque, gera as parcelas, organiza as contas a pagar e a receber e imprime o cupom. Funciona pelo navegador, no computador e no celular, sem instalar nada. Se a sua empresa precisar de algo além disso, a gente adapta ou cria sob medida.",
   },
   {
     category: "Suporte",
