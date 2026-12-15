@@ -24,7 +24,7 @@ export const TESTIMONIALS: Testimonial[] = [
     name: "Viviane Conde",
     role: "Revendedora de produtos",
     company: "Viviane Conde",
-    website: "https://espacodaviviconde.estoqueproprio.com.br/",
+    website: "https://espacodavivi.com.br/",
     message:
       "Hoje eu consigo atender com mais calma e passar mais confiança para as clientes. Minha presença digital ficou mais profissional e coerente com meu trabalho.",
     avatar: "/company/viviane.png",
@@ -49,6 +49,43 @@ export const TESTIMONIALS: Testimonial[] = [
     avatar: "/company/logo-maucco2.png",
     avatarPosition: "top",
   },
+  {
+    name: "Residuum",
+    role: "Tecnologia para reciclagem",
+    company: "Residuum",
+    website: "https://www.instagram.com/residuum.br/",
+    message:
+      "Nossos estagiários tinham pela frente um sistema de reciclagem com pontos e recompensas, e ter alguém experiente orientando fez toda a diferença. O time ganhou segurança, o planejamento ficou claro e o projeto andou do começo ao fim.",
+    avatar: "/company/residuum.jpg",
+  },
+  {
+    name: "UAPÉ",
+    role: "Empresa de tecnologia",
+    company: "UAPÉ",
+    // Link para o sistema que a SyncForge desenvolveu (CashPoint), não para o site institucional.
+    website: "https://cash.uape.com.br/",
+    message:
+      "Precisávamos sair das planilhas para controlar o caixa de escritórios de advocacia com várias unidades. Com o CashPoint, cada unidade cuida das próprias contas e nós vemos tudo junto, num lugar só.",
+    avatar: "/company/uape.png",
+  },
+  {
+    name: "Solasstec",
+    role: "Fábrica de software",
+    company: "Solasstec",
+    website: "https://solasstec.com.br/",
+    message:
+      "Projeto grande, com muitas partes para entregar ao mesmo tempo. O pessoal entrou no nosso ritmo logo nas primeiras semanas e cuidou de cada entrega com atenção. Foi uma parceria muito boa.",
+    avatar: "/company/solasstec.png",
+  },
+  {
+    name: "TwoBrains Technology",
+    role: "Software, nuvem e IA",
+    company: "TwoBrains Technology",
+    website: "https://twobrainstechnology.com/pt",
+    message:
+      "Tínhamos a ideia do ContaCloud bem definida e faltava quem tirasse o app do papel. A agilidade e a comunicação durante todo o projeto chamaram atenção, e o app ficou simples para as contabilidades usarem no dia a dia.",
+    avatar: "/company/twobrains.png",
+  },
 ];
 
 export const AVATAR_URLS: string[] = [
@@ -56,4 +93,9 @@ export const AVATAR_URLS: string[] = [
   "/company/viviane.png",
   "/company/logo-maucco2.png",
   "/company/logo-ideiagen.png",
+  "/company/residuum.jpg",
+  "/company/uape.png",
+  "/company/solasstec.png",
+  "/company/twobrains.png",
 ];
+
