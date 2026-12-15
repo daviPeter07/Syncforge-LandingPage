@@ -33,7 +33,7 @@ export function whatsAppHref(origin: WhatsAppOrigin) {
 /** Link geral, para páginas fora da home. */
 export const CONTACT_WHATSAPP_HREF = buildWhatsAppHref(GENERAL_MESSAGE);
 
-/** Bloco final da home. Os passos resumem a resposta do FAQ "Como funciona...". */
+/** Bloco final da home. */
 export const CONTACT_CTA = {
   title: "Conta pra gente o que você precisa",
   description: "Você fala direto com quem desenvolve, pelo WhatsApp.",
@@ -42,19 +42,5 @@ export const CONTACT_CTA = {
     label: "Prefiro responder o diagnóstico",
     href: "/consulta",
   },
-  stepsTitle: "Depois do primeiro oi",
-  steps: [
-    {
-      title: "Você conta o que precisa",
-      text: "Pelo WhatsApp ou pelo diagnóstico guiado.",
-    },
-    {
-      title: "Recebe uma proposta",
-      text: "Com o que será feito, o valor e o prazo.",
-    },
-    {
-      title: "Começamos por etapas",
-      text: "E você acompanha cada entrega.",
-    },
-  ],
+  trust: "já confiam na SyncForge",
 };
