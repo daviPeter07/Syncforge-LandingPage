@@ -4,6 +4,7 @@ import { ArrowUpRight, X } from "lucide-react";
 import { useId, useState } from "react";
 import { WhatsappIcon } from "@/components/icons/WhatsappIcon";
 import { Reveal } from "@/components/Reveal";
+import { SwipeRow } from "@/components/SwipeRow";
 import {
   Dialog,
   DialogClose,
@@ -12,8 +13,17 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { CLIENTS_COUNT_LABEL, TESTIMONIALS } from "@/constants/clients";
+import { useIsMobile } from "@/hooks/use-mobile";
 import type { Testimonial } from "@/types/clients";
 import { cn } from "@/utils";
 
@@ -161,6 +171,82 @@ function ListItem({ client }: { client: Testimonial }) {
   );
 }
 
+const TRIGGER_CLASS =
+  "inline-flex h-12 w-full items-center justify-center rounded-full border border-border px-6 text-sm font-semibold text-foreground transition-colors hover:border-[#4d8cff] hover:text-[#2459f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60 sm:w-auto dark:border-white/20 dark:hover:text-[#9ec0ff]";
+const CLOSE_CLASS =
+  "flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60";
+const ALL_TITLE = "Todos os feedbacks";
+const ALL_DESCRIPTION =
+  "O que nossos clientes contam sobre o trabalho com a SyncForge.";
+const TRIGGER_LABEL = "Ver todos os feedbacks";
+
+function OthersList() {
+  return (
+    <div className="grid auto-rows-max grid-cols-1 gap-3 overflow-y-auto overscroll-contain p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:grid-cols-2 sm:gap-4 sm:p-6 lg:grid-cols-3">
+      {OTHERS.map((client) => (
+        <ListItem key={client.name} client={client} />
+      ))}
+    </div>
+  );
+}
+
+/**
+ * "Ver todos os feedbacks": no celular, gaveta que sobe de baixo e fecha
+ * arrastando para baixo; no desktop, modal largo.
+ */
+function AllFeedbacks() {
+  const isMobile = useIsMobile();
+
+  if (isMobile) {
+    return (
+      <Drawer>
+        <DrawerTrigger className={TRIGGER_CLASS}>{TRIGGER_LABEL}</DrawerTrigger>
+        <DrawerContent className="max-h-[92dvh] rounded-t-[1.75rem] data-[vaul-drawer-direction=bottom]:max-h-[92dvh] data-[vaul-drawer-direction=bottom]:rounded-t-[1.75rem]">
+          <div className="flex items-start justify-between gap-4 border-b border-border/70 px-5 pt-3 pb-4 dark:border-white/10">
+            <div>
+              <DrawerTitle className="text-xl font-semibold">
+                {ALL_TITLE}
+              </DrawerTitle>
+              <DrawerDescription className="mt-1">
+                {ALL_DESCRIPTION}
+              </DrawerDescription>
+            </div>
+            <DrawerClose aria-label="Fechar" className={CLOSE_CLASS}>
+              <X className="size-4" />
+            </DrawerClose>
+          </div>
+          <OthersList />
+        </DrawerContent>
+      </Drawer>
+    );
+  }
+
+  return (
+    <Dialog>
+      <DialogTrigger className={TRIGGER_CLASS}>{TRIGGER_LABEL}</DialogTrigger>
+      <DialogContent
+        showCloseButton={false}
+        className="flex max-h-[85vh] flex-col gap-0 p-0 sm:max-w-3xl lg:max-w-6xl"
+      >
+        <div className="flex items-start justify-between gap-4 border-b border-border/70 p-6 dark:border-white/10">
+          <div>
+            <DialogTitle className="text-xl font-semibold">
+              {ALL_TITLE}
+            </DialogTitle>
+            <DialogDescription className="mt-1">
+              {ALL_DESCRIPTION}
+            </DialogDescription>
+          </div>
+          <DialogClose aria-label="Fechar" className={CLOSE_CLASS}>
+            <X className="size-4" />
+          </DialogClose>
+        </div>
+        <OthersList />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export function Clients() {
   return (
     <section id="feedbacks" className="relative px-6 py-24 sm:py-32">
@@ -182,16 +268,20 @@ export function Clients() {
           </div>
         </Reveal>
 
-        <Reveal delay={0.1}>
-          <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
-            {FEATURED.map((client) => (
-              <FeaturedCard key={client.name} client={client} />
-            ))}
-          </div>
+        {/* Celular: carrossel de arrastar. Desktop: 3 cards lado a lado. */}
+        <Reveal delay={0.1} className="mt-12">
+          <SwipeRow
+            label="Feedbacks de clientes"
+            gridClassName="md:grid-cols-3 md:gap-5"
+            items={FEATURED.map((client) => ({
+              key: client.name,
+              content: <FeaturedCard client={client} />,
+            }))}
+          />
         </Reveal>
 
         <Reveal delay={0.15}>
-          <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
+          <div className="mt-8 flex flex-col items-center gap-3 sm:mt-10 sm:flex-row sm:justify-center sm:gap-4">
             <WhatsAppLink
               origin="feedbacks"
               className="inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-[#2459f5] px-7 text-sm font-semibold text-white shadow-[0_14px_40px_rgba(36,89,245,0.3)] transition-colors hover:bg-[#1d4bd6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff] focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:w-auto"
@@ -199,46 +289,7 @@ export function Clients() {
               <WhatsappIcon className="size-5" />
               Falar no WhatsApp
             </WhatsAppLink>
-
-            {OTHERS.length > 0 ? (
-              <Dialog>
-                <DialogTrigger className="inline-flex h-12 w-full items-center justify-center rounded-full border border-border px-6 text-sm font-semibold text-foreground transition-colors hover:border-[#4d8cff] hover:text-[#2459f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60 sm:w-auto dark:border-white/20 dark:hover:text-[#9ec0ff]">
-                  Ver todos os feedbacks
-                </DialogTrigger>
-                <DialogContent
-                  showCloseButton={false}
-                  // Celular: gaveta que sobe de baixo, na largura toda. Desktop: modal largo.
-                  className="flex max-h-[85vh] flex-col gap-0 p-0 max-sm:top-auto max-sm:bottom-0 max-sm:max-h-[92dvh] max-sm:max-w-full max-sm:translate-y-0 max-sm:rounded-b-none max-sm:rounded-t-[1.75rem] sm:max-w-3xl lg:max-w-6xl"
-                >
-                  <div className="relative flex items-start justify-between gap-4 border-b border-border/70 px-5 pt-6 pb-5 sm:p-6 dark:border-white/10">
-                    <span
-                      aria-hidden
-                      className="absolute top-2.5 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-border sm:hidden"
-                    />
-                    <div>
-                      <DialogTitle className="text-xl font-semibold">
-                        Todos os feedbacks
-                      </DialogTitle>
-                      <DialogDescription className="mt-1">
-                        O que mais {OTHERS.length} clientes disseram sobre o
-                        trabalho com a SyncForge.
-                      </DialogDescription>
-                    </div>
-                    <DialogClose
-                      aria-label="Fechar"
-                      className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60"
-                    >
-                      <X className="size-4" />
-                    </DialogClose>
-                  </div>
-                  <div className="grid auto-rows-max grid-cols-1 gap-3 overflow-y-auto overscroll-contain p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:grid-cols-2 sm:gap-4 sm:p-6 lg:grid-cols-3">
-                    {OTHERS.map((client) => (
-                      <ListItem key={client.name} client={client} />
-                    ))}
-                  </div>
-                </DialogContent>
-              </Dialog>
-            ) : null}
+            {OTHERS.length > 0 ? <AllFeedbacks /> : null}
           </div>
         </Reveal>
       </div>
