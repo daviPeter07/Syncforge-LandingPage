@@ -1,20 +1,24 @@
 "use client";
 
-import { ArrowUpRight, Quote } from "lucide-react";
-import {
-  AnimatePresence,
-  motion,
-  useInView,
-  useReducedMotion,
-} from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, X } from "lucide-react";
+import { useId, useState } from "react";
+import { WhatsappIcon } from "@/components/icons/WhatsappIcon";
 import { Reveal } from "@/components/Reveal";
-import { SectionHeading } from "@/components/SectionHeading";
-import { TESTIMONIALS } from "@/constants/clients";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { WhatsAppLink } from "@/components/WhatsAppLink";
+import { CLIENTS_COUNT_LABEL, TESTIMONIALS } from "@/constants/clients";
 import type { Testimonial } from "@/types/clients";
 import { cn } from "@/utils";
 
-const AUTO_ADVANCE_MS = 7000;
+const FEATURED = TESTIMONIALS.filter((t) => t.featured);
+const OTHERS = TESTIMONIALS.filter((t) => !t.featured);
 
 function ClientAvatar({
   client,
@@ -29,7 +33,7 @@ function ClientAvatar({
     return (
       <span
         className={cn(
-          "flex items-center justify-center rounded-full bg-orange-500/10",
+          "flex shrink-0 items-center justify-center rounded-full bg-orange-500/10",
           className,
         )}
       >
@@ -45,10 +49,10 @@ function ClientAvatar({
     <img
       src={client.avatar}
       alt=""
-      width={56}
-      height={56}
+      width={48}
+      height={48}
       className={cn(
-        "rounded-full bg-white object-cover",
+        "shrink-0 rounded-full border border-border/60 bg-white object-cover",
         client.avatarPosition === "top" && "object-top",
         className,
       )}
@@ -56,149 +60,166 @@ function ClientAvatar({
   );
 }
 
-function linkLabel(client: Testimonial) {
-  return client.website.includes("instagram.com")
-    ? "Ver Instagram"
-    : "Visitar site";
+function ServiceTag({ service }: { service: string }) {
+  return (
+    <span className="inline-flex w-fit rounded-full bg-[#4d8cff]/12 px-3 py-1 text-xs font-semibold text-[#1d4bd6] dark:text-[#9ec0ff]">
+      {service}
+    </span>
+  );
 }
 
-/**
- * Um depoimento grande por vez, com o logo de todos os clientes como seletor.
- * Troca sozinho enquanto a seção está visível; pausa com o mouse ou o foco em cima.
- */
-export function Clients() {
-  const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { amount: 0.4 });
-  const reduceMotion = useReducedMotion();
-  const autoplay = inView && !paused && !reduceMotion;
-  const current = TESTIMONIALS[active];
-
-  useEffect(() => {
-    if (!autoplay) return;
-    // Depende de "active": escolher um logo reinicia a contagem.
-    const timer = setTimeout(
-      () => setActive((active + 1) % TESTIMONIALS.length),
-      AUTO_ADVANCE_MS,
-    );
-    return () => clearTimeout(timer);
-  }, [autoplay, active]);
+/** Nome, ramo e link do cliente, no pé de cada depoimento. */
+function ClientSignature({ client }: { client: Testimonial }) {
+  const isInstagram = client.website.includes("instagram.com");
 
   return (
-    <section id="clientes" className="relative px-6 py-24 sm:py-32">
-      <div className="mx-auto max-w-5xl">
-        <SectionHeading
-          eyebrow="Clientes"
-          title="Quem já trabalhou com a gente"
-        />
+    <div className="flex items-center gap-3">
+      <ClientAvatar client={client} className="size-11" />
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-semibold text-foreground">{client.name}</p>
+        <p className="text-sm leading-snug text-muted-foreground">
+          {client.role}
+        </p>
+      </div>
+      <a
+        href={client.website}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${isInstagram ? "Instagram" : "Site"} da ${client.name}`}
+        className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-[#4d8cff]/10 hover:text-[#2459f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60 dark:hover:text-[#9ec0ff]"
+      >
+        <ArrowUpRight className="size-4" />
+      </a>
+    </div>
+  );
+}
+
+/** Card principal: frase forte em destaque e o depoimento em 3 linhas, com "ler mais". */
+function FeaturedCard({ client }: { client: Testimonial }) {
+  const [open, setOpen] = useState(false);
+  const textId = useId();
+
+  return (
+    <figure className="flex h-full flex-col rounded-[1.75rem] border border-border/70 bg-card/80 p-6 shadow-[0_16px_40px_rgba(15,23,42,0.06)] sm:p-7 dark:border-white/10 dark:bg-card/55">
+      <ServiceTag service={client.service} />
+      <blockquote className="mt-5 flex-1">
+        <p className="text-pretty text-xl font-semibold leading-snug tracking-[-0.01em] text-foreground">
+          “{client.highlight}”
+        </p>
+        <p
+          id={textId}
+          className={cn(
+            "mt-4 text-sm leading-relaxed text-muted-foreground",
+            !open && "line-clamp-3",
+          )}
+        >
+          {client.message}
+        </p>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={textId}
+          onClick={() => setOpen((v) => !v)}
+          className="mt-2 rounded-md text-sm font-semibold text-[#2459f5] hover:text-[#1d4bd6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60 dark:text-[#7da8ff]"
+        >
+          {open ? "ler menos" : "ler mais"}
+        </button>
+      </blockquote>
+      <figcaption className="mt-6 border-t border-border/60 pt-5 dark:border-white/10">
+        <ClientSignature client={client} />
+      </figcaption>
+    </figure>
+  );
+}
+
+/** Depoimento completo, dentro do modal "ver todos". */
+function ListItem({ client }: { client: Testimonial }) {
+  return (
+    <figure className="rounded-2xl border border-border/70 p-5 dark:border-white/10">
+      <ServiceTag service={client.service} />
+      <blockquote className="mt-3 text-sm leading-relaxed text-foreground">
+        “{client.message}”
+      </blockquote>
+      <figcaption className="mt-4">
+        <ClientSignature client={client} />
+      </figcaption>
+    </figure>
+  );
+}
+
+export function Clients() {
+  return (
+    <section id="feedbacks" className="relative px-6 py-24 sm:py-32">
+      <div className="mx-auto max-w-6xl">
+        {/* Topo: título e o total de clientes atendidos */}
+        <Reveal>
+          <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+            <h2 className="max-w-md text-balance text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">
+              Quem já trabalhou com a gente
+            </h2>
+            <p className="flex items-center gap-4">
+              <span className="text-7xl font-semibold leading-none tracking-[-0.05em] text-[#2459f5] sm:text-8xl dark:text-[#4d8cff]">
+                {CLIENTS_COUNT_LABEL}
+              </span>
+              <span className="max-w-[11rem] text-base leading-snug text-muted-foreground">
+                clientes já tiraram o projeto do papel com a gente
+              </span>
+            </p>
+          </div>
+        </Reveal>
+
+        <Reveal delay={0.1}>
+          <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
+            {FEATURED.map((client) => (
+              <FeaturedCard key={client.name} client={client} />
+            ))}
+          </div>
+        </Reveal>
 
         <Reveal delay={0.15}>
-          <div
-            ref={ref}
-            role="group"
-            aria-label="Depoimentos de clientes"
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
-            onFocusCapture={() => setPaused(true)}
-            onBlurCapture={() => setPaused(false)}
-          >
-            {/* Logos de todos os clientes: funcionam como seletor */}
-            <div
-              role="tablist"
-              aria-label="Escolha um cliente para ler o depoimento"
-              className="-mx-6 mt-10 flex gap-3 overflow-x-auto px-6 py-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0"
+          <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
+            <WhatsAppLink
+              origin="feedbacks"
+              className="inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-[#2459f5] px-7 text-sm font-semibold text-white shadow-[0_14px_40px_rgba(36,89,245,0.3)] transition-colors hover:bg-[#1d4bd6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff] focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:w-auto"
             >
-              {TESTIMONIALS.map((client, i) => (
-                <button
-                  key={client.name}
-                  type="button"
-                  role="tab"
-                  aria-selected={i === active}
-                  aria-controls="depoimento-ativo"
-                  aria-label={client.name}
-                  title={client.name}
-                  onClick={() => setActive(i)}
-                  className={cn(
-                    "shrink-0 rounded-full p-0.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]",
-                    i === active
-                      ? "scale-110 ring-2 ring-[#2459f5] dark:ring-[#4d8cff]"
-                      : "opacity-55 grayscale hover:opacity-100 hover:grayscale-0",
-                  )}
-                >
-                  <ClientAvatar
-                    client={client}
-                    className="size-12 border border-border/60 sm:size-14"
-                  />
-                </button>
-              ))}
-            </div>
+              <WhatsappIcon className="size-5" />
+              Quero um projeto assim
+            </WhatsAppLink>
 
-            {/* Depoimento em destaque */}
-            <div
-              id="depoimento-ativo"
-              role="tabpanel"
-              className="relative mt-8 overflow-hidden rounded-[2rem] border border-border/70 bg-card/80 p-7 shadow-[0_20px_60px_rgba(15,23,42,0.08)] sm:p-12 dark:border-white/10 dark:bg-card/55"
-            >
-              <Quote
-                aria-hidden
-                className="absolute top-6 right-7 size-14 text-[#4d8cff]/15 sm:size-20"
-              />
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.figure
-                  key={current.name}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.3, ease: "easeOut" }}
-                  className="relative"
+            {OTHERS.length > 0 ? (
+              <Dialog>
+                <DialogTrigger className="inline-flex h-12 w-full items-center justify-center rounded-full border border-border px-6 text-sm font-semibold text-foreground transition-colors hover:border-[#4d8cff] hover:text-[#2459f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60 sm:w-auto dark:border-white/20 dark:hover:text-[#9ec0ff]">
+                  Ver todos os feedbacks
+                </DialogTrigger>
+                <DialogContent
+                  showCloseButton={false}
+                  className="flex max-h-[85vh] flex-col gap-0 p-0 sm:max-w-2xl"
                 >
-                  <blockquote className="min-h-[7.5rem] pr-8 sm:pr-20 text-pretty text-xl font-medium leading-relaxed tracking-[-0.01em] text-foreground sm:min-h-[6.5rem] sm:text-2xl">
-                    “{current.message}”
-                  </blockquote>
-                  <figcaption className="mt-8 flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                      <ClientAvatar
-                        client={current}
-                        className="size-11 border border-border/60"
-                      />
-                      <div>
-                        <p className="font-semibold text-foreground">
-                          {current.name}
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                          {current.role}
-                        </p>
-                      </div>
+                  <div className="flex items-start justify-between gap-4 border-b border-border/70 p-6 dark:border-white/10">
+                    <div>
+                      <DialogTitle className="text-xl font-semibold">
+                        Todos os feedbacks
+                      </DialogTitle>
+                      <DialogDescription className="mt-1">
+                        O que mais {OTHERS.length} clientes disseram sobre o
+                        trabalho com a SyncForge.
+                      </DialogDescription>
                     </div>
-                    <a
-                      href={current.website}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group inline-flex items-center gap-1.5 rounded-md text-sm font-semibold text-[#2459f5] hover:text-[#1d4bd6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60 dark:text-[#7da8ff]"
+                    <DialogClose
+                      aria-label="Fechar"
+                      className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60"
                     >
-                      {linkLabel(current)}
-                      <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </a>
-                  </figcaption>
-                </motion.figure>
-              </AnimatePresence>
-
-              {/* Barra de tempo até o próximo depoimento */}
-              {autoplay ? (
-                <motion.span
-                  key={`progress-${active}`}
-                  aria-hidden
-                  className="absolute bottom-0 left-0 h-1 bg-linear-to-r from-[#2459f5] to-[#4d8cff]"
-                  initial={{ width: "0%" }}
-                  animate={{ width: "100%" }}
-                  transition={{
-                    duration: AUTO_ADVANCE_MS / 1000,
-                    ease: "linear",
-                  }}
-                />
-              ) : null}
-            </div>
+                      <X className="size-4" />
+                    </DialogClose>
+                  </div>
+                  <div className="grid grid-cols-1 gap-4 overflow-y-auto p-6 sm:grid-cols-2">
+                    {OTHERS.map((client) => (
+                      <ListItem key={client.name} client={client} />
+                    ))}
+                  </div>
+                </DialogContent>
+              </Dialog>
+            ) : null}
           </div>
         </Reveal>
       </div>
