@@ -107,13 +107,19 @@ export function DeviceShowcase({
   className?: string;
 }) {
   return (
-    <div className={cn("relative", mobile && "pr-[10%] pb-[9%]", className)}>
+    <div
+      className={cn(
+        "relative",
+        mobile && "pr-[13%] pb-[10%] sm:pr-[10%] sm:pb-[9%]",
+        className,
+      )}
+    >
       <BrowserMockup src={desktop} alt={alt} url={url} sizes={sizes} />
       {mobile ? (
         <PhoneMockup
           src={mobile}
           alt=""
-          className="absolute right-0 bottom-0 w-[23%]"
+          className="absolute right-0 bottom-0 w-[27%] sm:w-[23%]"
         />
       ) : null}
     </div>

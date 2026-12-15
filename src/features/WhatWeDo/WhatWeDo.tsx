@@ -1,9 +1,10 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { DeviceShowcase } from "@/components/DeviceMockups";
 import { Reveal } from "@/components/Reveal";
 import { SectionHeading } from "@/components/SectionHeading";
+import { SwipeRow } from "@/components/SwipeRow";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import {
   WHAT_WE_DO_AUDIENCES,
@@ -76,7 +77,7 @@ function CustomBlock() {
   const { icon: Icon, title, description, tags, cta } = WHAT_WE_DO_CUSTOM;
 
   return (
-    <article className="relative flex h-full flex-col overflow-hidden rounded-[2rem] bg-[#2459f5] p-7 text-white shadow-[0_30px_80px_rgba(36,89,245,0.35)] sm:p-9">
+    <article className="relative flex h-full flex-col overflow-hidden rounded-[2rem] bg-[#2459f5] p-7 text-white sm:p-9">
       <Icon
         aria-hidden
         strokeWidth={1}
@@ -92,12 +93,17 @@ function CustomBlock() {
       <p className="mt-2 max-w-sm text-lg text-white/80">{description}</p>
 
       {/* Chips e botão juntos embaixo; o respiro fica entre título e ação. */}
-      <ul className="relative mt-6 flex flex-wrap gap-2 lg:mt-auto lg:pt-10">
+      <ul className="relative mt-7 grid grid-cols-2 gap-x-4 gap-y-3 lg:mt-auto lg:flex lg:flex-wrap lg:gap-2 lg:pt-10">
         {tags.map((tag) => (
           <li
             key={tag}
-            className="rounded-full bg-white/12 px-3.5 py-1.5 text-sm font-medium ring-1 ring-white/20"
+            className="flex items-start gap-2 text-sm font-medium leading-snug last:col-span-2 lg:rounded-full lg:bg-white/12 lg:px-3.5 lg:py-1.5 lg:ring-1 lg:ring-white/20"
           >
+            <Check
+              aria-hidden
+              className="mt-0.5 size-4 shrink-0 text-white/70 lg:hidden"
+              strokeWidth={3}
+            />
             {tag}
           </li>
         ))}
@@ -123,13 +129,14 @@ function ProductsBlock() {
         <Cta cta={cta} variant="link" />
       </div>
 
-      {/* Computador e celular saindo pela borda de baixo do bloco. */}
-      <div className="relative mt-auto h-48 overflow-hidden px-7 sm:h-56 sm:px-8">
+      {/* Computador e celular inteiros, sem corte: centralizados no carrossel, embaixo no desktop. */}
+      <div className="flex flex-1 items-center px-7 pb-7 sm:px-8 sm:pb-8 lg:items-end">
         <DeviceShowcase
           desktop={screens.desktop}
           mobile={screens.mobile}
           alt={screens.alt}
           sizes="(min-width: 1024px) 40vw, 90vw"
+          className="w-full"
         />
       </div>
     </article>
@@ -187,17 +194,23 @@ export function WhatWeDo() {
           </div>
         </Reveal>
 
-        <div className="mt-14 grid gap-5 lg:grid-cols-[1.2fr_1fr] lg:grid-rows-[auto_auto]">
-          <Reveal className="lg:row-span-2">
-            <CustomBlock />
-          </Reveal>
-          <Reveal delay={0.1}>
-            <ProductsBlock />
-          </Reveal>
-          <Reveal delay={0.18}>
-            <ConsultingBlock />
-          </Reveal>
-        </div>
+        {/* Celular e tablet: carrossel de arrastar. Desktop: bloco azul + dois à direita. */}
+        <Reveal delay={0.1} className="mt-14">
+          <SwipeRow
+            label="O que fazemos"
+            breakpoint="lg"
+            gridClassName="lg:grid-cols-[1.2fr_1fr] lg:grid-rows-[auto_auto] lg:gap-5"
+            items={[
+              {
+                key: "sob-medida",
+                content: <CustomBlock />,
+                className: "lg:row-span-2",
+              },
+              { key: "produtos", content: <ProductsBlock /> },
+              { key: "consultoria", content: <ConsultingBlock /> },
+            ]}
+          />
+        </Reveal>
       </div>
     </section>
   );

@@ -21,13 +21,14 @@ export const WHAT_WE_DO_CUSTOM: WhatWeDoCustom = {
   icon: Code2,
   title: "Software sob medida",
   description: "Feito do zero, do jeito que a sua empresa trabalha.",
+  // Ordem pensada para a lista de 2 colunas do celular: o item mais longo fecha sozinho.
   tags: [
+    "Sites",
+    "Aplicativos",
     "Gestão (ERP)",
+    "Financeiro",
     "Vendas e estoque",
     "Clientes (CRM)",
-    "Financeiro",
-    "Aplicativos",
-    "Sites",
     "Automação no WhatsApp",
   ],
   cta: {
