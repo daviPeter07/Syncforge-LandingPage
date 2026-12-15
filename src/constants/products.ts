@@ -14,7 +14,7 @@ export const PRODUCTS: ProductItem[] = [
     category: "Sistema de gestão",
     status: "available",
     summary:
-      "Registre a venda e o Operis baixa o estoque, gera as parcelas do crediário e mostra quem está em atraso. Vendas, estoque e financeiro num sistema só, no computador ou no celular, sem instalar nada.",
+      "Registre a venda e o Operis baixa o estoque e gera as parcelas do crediário. Tudo num sistema só, no computador ou no celular, sem instalar nada.",
     tags: [
       "Vendas no PIX, cartão e crediário",
       "Estoque que se atualiza sozinho",
