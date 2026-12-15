@@ -1,101 +1,57 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
+import { WhatsappIcon } from "@/components/icons/WhatsappIcon";
 import { Reveal } from "@/components/Reveal";
-import { SectionHeading } from "@/components/SectionHeading";
 import {
-  ABOUT_LINKS,
-  ABOUT_PARAGRAPHS,
-  ABOUT_PILLARS,
+  ABOUT_PRIMARY_LINK,
+  ABOUT_SECONDARY_LINK,
+  ABOUT_SUMMARY,
+  ABOUT_TITLE,
 } from "@/constants/about";
-import { useSmoothScroll } from "@/hooks/use-smooth-scroll";
-import { cn } from "@/utils";
+import { AboutChat } from "./AboutChat";
 
 export function About() {
-  const { scrollToId } = useSmoothScroll();
-
-  const handleNavigation = (href: string) => {
-    if (href.startsWith("#")) {
-      scrollToId(href);
-      return;
-    }
-
-    window.location.href = href;
-  };
-
   return (
     <section
       id="sobre"
-      className="relative overflow-hidden px-6 py-24 sm:py-32"
+      className="relative overflow-x-clip px-6 py-24 sm:py-32"
     >
-      <div
-        aria-hidden
-        className="absolute top-1/3 left-0 -z-10 h-[420px] w-[420px] -translate-x-1/2 rounded-full bg-[#4d8cff]/10 blur-3xl"
-      />
-
-      <div className="mx-auto max-w-7xl">
-        <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-          <SectionHeading
-            align="left"
-            eyebrow="Sobre"
-            title={
-              <>
-                A tecnologia trabalhando{" "}
-                <span className="text-[#4d8cff]">a favor do seu negócio</span>.
-              </>
-            }
-          />
-
-          <Reveal delay={0.15} className="lg:pt-12">
-            <div className="space-y-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
-              {ABOUT_PARAGRAPHS.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-              {ABOUT_LINKS.map((link, i) => (
-                <button
-                  key={link.href}
-                  type="button"
-                  onClick={() => handleNavigation(link.href)}
-                  className={cn(
-                    "group inline-flex items-center gap-2 text-sm font-semibold transition-colors",
-                    i === 0
-                      ? "h-11 rounded-full bg-[#2459f5] px-6 text-white hover:bg-[#1d4bd6]"
-                      : "text-foreground hover:text-[#4d8cff]",
-                  )}
-                >
-                  {link.label}
-                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-                </button>
-              ))}
-            </div>
-          </Reveal>
-        </div>
-
+      <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
         <Reveal>
-          <h3 className="mt-20 text-xs font-medium uppercase tracking-[0.22em] text-muted-foreground sm:mt-24">
-            Como trabalhamos
-          </h3>
+          <h2 className="text-balance text-4xl font-semibold tracking-[-0.035em] sm:text-5xl lg:text-[3.4rem] lg:leading-[1.05]">
+            {ABOUT_TITLE}
+          </h2>
+          <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted-foreground">
+            {ABOUT_SUMMARY}
+          </p>
+
+          <div className="mt-9 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:gap-6">
+            <a
+              href={ABOUT_PRIMARY_LINK.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-13 items-center justify-center gap-2.5 rounded-full bg-[#2459f5] px-7 text-base font-semibold text-white shadow-[0_14px_40px_rgba(36,89,245,0.35)] transition-colors hover:bg-[#1d4bd6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60 focus-visible:ring-offset-2"
+            >
+              <WhatsappIcon className="size-5" />
+              {ABOUT_PRIMARY_LINK.label}
+            </a>
+            <a
+              href={ABOUT_SECONDARY_LINK.href}
+              className="group inline-flex items-center justify-center gap-2 rounded-md text-sm font-semibold text-foreground transition-colors hover:text-[#4d8cff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60"
+            >
+              {ABOUT_SECONDARY_LINK.label}
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+            </a>
+          </div>
         </Reveal>
 
-        <div className="mt-6 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {ABOUT_PILLARS.map((pillar, i) => (
-            <Reveal key={pillar.title} delay={i * 0.08}>
-              <div className="group relative h-full border-t border-border/70 pt-6 before:absolute before:-top-px before:left-0 before:h-px before:w-0 before:bg-[#4d8cff] before:transition-all before:duration-500 hover:before:w-full">
-                <span className="text-sm font-semibold text-[#2459f5] dark:text-[#4d8cff]">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h4 className="mt-3 text-lg font-semibold tracking-tight">
-                  {pillar.title}
-                </h4>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {pillar.description}
-                </p>
-              </div>
-            </Reveal>
-          ))}
+        <div className="relative">
+          <div
+            aria-hidden
+            className="absolute top-1/2 left-1/2 -z-10 size-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#4d8cff]/20 blur-[100px]"
+          />
+          <AboutChat />
         </div>
       </div>
     </section>
