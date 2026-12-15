@@ -48,9 +48,30 @@ function Logo({ size }: { size: number }) {
   );
 }
 
+/** Globo (mesmo desenho do ícone "globe" do lucide), ao lado do domínio. */
+function GlobeIcon({ size }: { size: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="#2459f5"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+      <path d="M2 12h20" />
+    </svg>
+  );
+}
+
 /**
- * Imagem de compartilhamento (OpenGraph/Twitter): logo, mensagem principal do
- * Hero e domínio, com bastante respiro.
+ * Imagem de compartilhamento (OpenGraph/Twitter), simples: logo com o nome,
+ * a frase principal do Hero e o domínio, centralizados no fundo claro do site.
  */
 export async function renderSocialImage() {
   const fonts = await loadFonts();
@@ -61,100 +82,64 @@ export async function renderSocialImage() {
     <div
       style={{
         display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
         width: "100%",
         height: "100%",
-        position: "relative",
-        padding: "72px 80px",
-        backgroundColor: "#00041a",
-        color: "#ffffff",
+        padding: "0 96px",
+        backgroundColor: "#f6f8ff",
+        color: "#0b1023",
         fontFamily: "Poppins",
+        textAlign: "center",
       }}
     >
-      <div
-        style={{
-          position: "absolute",
-          top: 15,
-          right: -100,
-          width: 600,
-          height: 600,
-          borderRadius: 999,
-          backgroundImage:
-            "radial-gradient(circle, rgba(36,89,245,0.32) 0%, transparent 65%)",
-        }}
-      />
-
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          width: 720,
-        }}
-      >
+      <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+        <Logo size={64} />
         <div
           style={{
             display: "flex",
-            fontSize: 28,
+            fontSize: 40,
             fontWeight: 600,
-            letterSpacing: -0.5,
+            letterSpacing: -1,
           }}
         >
           SyncForge
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              fontSize: 64,
-              fontWeight: 700,
-              lineHeight: 1.08,
-              letterSpacing: -1.5,
-            }}
-          >
-            <div style={{ display: "flex" }}>{content.headline}</div>
-            <div style={{ display: "flex", color: "#6f9dff" }}>
-              {content.highlight}
-            </div>
-          </div>
-
-          <div
-            style={{
-              display: "flex",
-              marginTop: 24,
-              fontSize: 26,
-              fontWeight: 500,
-              color: "#8d9bc2",
-            }}
-          >
-            {content.subtitle}
-          </div>
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            fontSize: 20,
-            fontWeight: 500,
-            color: "#5f6d94",
-          }}
-        >
-          {host}
         </div>
       </div>
 
       <div
         style={{
-          position: "absolute",
-          right: 110,
-          top: 0,
-          bottom: 0,
           display: "flex",
+          flexDirection: "column",
           alignItems: "center",
+          marginTop: 56,
+          fontSize: 68,
+          fontWeight: 700,
+          lineHeight: 1.08,
+          letterSpacing: -2,
         }}
       >
-        <Logo size={230} />
+        <div style={{ display: "flex" }}>{content.firstLine}</div>
+        <div style={{ display: "flex", gap: 16 }}>
+          <span>{content.secondLine}</span>
+          <span style={{ color: "#2459f5" }}>{content.highlight}</span>
+        </div>
+      </div>
+
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 12,
+          marginTop: 56,
+          fontSize: 26,
+          fontWeight: 500,
+          color: "#5b6785",
+        }}
+      >
+        <GlobeIcon size={28} />
+        {host}
       </div>
     </div>,
     { ...SOCIAL_IMAGE_SIZE, fonts: [...fonts] },

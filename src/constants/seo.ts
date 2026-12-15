@@ -31,8 +31,9 @@ export const BUSINESS_LOCATION_LABEL = `${BUSINESS_LOCATION.neighborhood}, ${BUS
 export const SOCIAL_IMAGE_ALT =
   "SyncForge: sistemas e sites que tiram o seu negócio do improviso";
 
+/** Frase do Hero quebrada em duas linhas fixas para a imagem de compartilhamento. */
 export const SOCIAL_IMAGE_CONTENT = {
-  headline: "Sistemas e sites que tiram o seu negócio",
+  firstLine: "Sistemas e sites que tiram",
+  secondLine: "o seu negócio",
   highlight: "do improviso.",
-  subtitle: "Vendas, estoque, contas e clientes em um só lugar.",
 };
