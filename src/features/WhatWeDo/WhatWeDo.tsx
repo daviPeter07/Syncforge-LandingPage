@@ -81,7 +81,7 @@ function CustomBlock() {
       <Icon
         aria-hidden
         strokeWidth={1}
-        className="pointer-events-none absolute -top-10 -right-16 size-[22rem] text-white/10 lg:top-auto lg:-right-20 lg:bottom-28 lg:size-[26rem]"
+        className="pointer-events-none absolute -top-4 -right-6 size-40 text-white/10 sm:size-52 lg:top-auto lg:-right-20 lg:bottom-28 lg:size-[26rem]"
       />
 
       <span className="flex size-12 items-center justify-center rounded-2xl bg-white/15">
