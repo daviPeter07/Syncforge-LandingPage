@@ -26,7 +26,7 @@ export interface WhatWeDoProducts extends WhatWeDoBase {
 
 /** Bloco de consultoria: etapas de verdade, ligadas por uma linha. */
 export interface WhatWeDoConsulting extends WhatWeDoBase {
-  steps: string[];
+  steps: { title: string; text: string }[];
   scope: string;
 }
 

@@ -120,7 +120,7 @@ function ProductsBlock() {
   const { title, description, screens, cta } = WHAT_WE_DO_PRODUCTS;
 
   return (
-    <article className="relative flex h-full flex-col overflow-hidden rounded-[2rem] border border-border/70 bg-linear-to-b from-[#4d8cff]/10 to-card/60 dark:border-white/10 dark:from-[#4d8cff]/15 dark:to-card/40">
+    <article className="relative flex h-full flex-col overflow-hidden rounded-[2rem] border border-[#2459f5]/25 bg-card dark:border-white/20 dark:bg-card/60">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 p-7 pb-6 sm:px-8">
         <div>
           <h3 className="text-2xl font-semibold tracking-[-0.03em]">{title}</h3>
@@ -148,12 +148,17 @@ function ConsultingBlock() {
   const { title, description, steps, scope, cta } = WHAT_WE_DO_CONSULTING;
 
   return (
-    <article className="flex h-full flex-col rounded-[2rem] border border-border/70 bg-card/70 p-7 sm:p-8 dark:border-white/10 dark:bg-card/50">
+    <article className="flex h-full flex-col rounded-[2rem] border border-[#2459f5]/25 bg-card p-7 sm:p-8 dark:border-white/20 dark:bg-card/60">
       <h3 className="text-2xl font-semibold tracking-[-0.03em]">{title}</h3>
       <p className="mt-1 text-muted-foreground">{description}</p>
 
       <div className="mt-7">
-        <StepsTrack steps={steps} />
+        <StepsTrack
+          steps={steps}
+          orientation="vertical"
+          className="lg:hidden"
+        />
+        <StepsTrack steps={steps} className="hidden lg:grid" />
       </div>
 
       <p className="mt-6 text-sm text-muted-foreground">{scope}</p>

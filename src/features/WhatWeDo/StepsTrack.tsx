@@ -2,16 +2,76 @@
 
 import { motion, useInView, useReducedMotion } from "motion/react";
 import { useRef } from "react";
+import { cn } from "@/utils";
 
 const CYCLE = 4.5; // segundos por volta
 const FILL_END = 0.7; // fração da volta em que a linha chega à última etapa
 const RESET_AT = 0.92; // fração em que tudo apaga para recomeçar
 
+const LOOP = { duration: CYCLE, repeat: Infinity, ease: "linear" as const };
+
+interface Step {
+  title: string;
+  text: string;
+}
+
+/** Bolinha da etapa: acende quando a linha chega nela. */
+function StepDot({ animate, reachAt }: { animate: boolean; reachAt: number }) {
+  return (
+    <span className="relative flex size-5 shrink-0 items-center justify-center rounded-full border-2 border-[#2459f5] bg-background dark:border-[#4d8cff]">
+      <motion.span
+        className="size-2.5 rounded-full bg-[#2459f5] dark:bg-[#4d8cff]"
+        initial={false}
+        animate={
+          animate
+            ? { scale: [0, 0, 1.5, 1, 1, 0], opacity: [0, 0, 1, 1, 1, 0] }
+            : { scale: 1, opacity: 1 }
+        }
+        transition={
+          animate
+            ? {
+                ...LOOP,
+                times: [
+                  0,
+                  reachAt,
+                  reachAt + 0.04,
+                  reachAt + 0.08,
+                  RESET_AT,
+                  1,
+                ],
+              }
+            : { duration: 0 }
+        }
+      />
+      {animate ? (
+        <motion.span
+          aria-hidden
+          className="absolute inset-0 rounded-full border-2 border-[#4d8cff]"
+          animate={{ scale: [1, 1, 2.2, 2.2], opacity: [0, 0.8, 0, 0] }}
+          transition={{
+            ...LOOP,
+            times: [0, reachAt, Math.min(reachAt + 0.12, 0.99), 1],
+          }}
+        />
+      ) : null}
+    </span>
+  );
+}
+
 /**
  * Etapas ligadas por uma linha que vai se preenchendo: cada bolinha acende quando
- * a linha chega nela, e um brilho percorre o caminho. Com movimento reduzido, fica tudo aceso.
+ * a linha chega nela. Horizontal mostra só o nome; vertical (cards estreitos)
+ * mostra nome e uma frase. Com movimento reduzido, fica tudo aceso.
  */
-export function StepsTrack({ steps }: { steps: string[] }) {
+export function StepsTrack({
+  steps,
+  orientation = "horizontal",
+  className,
+}: {
+  steps: Step[];
+  orientation?: "horizontal" | "vertical";
+  className?: string;
+}) {
   const ref = useRef<HTMLOListElement>(null);
   const inView = useInView(ref, { amount: 0.6 });
   const reduceMotion = useReducedMotion();
@@ -19,14 +79,50 @@ export function StepsTrack({ steps }: { steps: string[] }) {
   const last = steps.length - 1;
   // Momento (0 a 1) em que a linha alcança cada etapa.
   const reachAt = steps.map((_, i) => 0.04 + (FILL_END - 0.04) * (i / last));
-  const loop = {
-    duration: CYCLE,
-    repeat: Infinity,
-    ease: "linear" as const,
-  };
+
+  if (orientation === "vertical") {
+    return (
+      <ol ref={ref} className={cn("space-y-5", className)}>
+        {steps.map((step, i) => (
+          <li key={step.title} className="relative flex gap-4">
+            {/* Trecho da linha até a próxima etapa */}
+            {i < last ? (
+              <span
+                aria-hidden
+                className="absolute top-5 -bottom-5 left-[9px] w-0.5 bg-border dark:bg-white/10"
+              >
+                <motion.span
+                  className="absolute inset-0 origin-top bg-linear-to-b from-[#2459f5] to-[#4d8cff]"
+                  initial={false}
+                  animate={
+                    animate ? { scaleY: [0, 0, 1, 1, 0] } : { scaleY: 1 }
+                  }
+                  transition={
+                    animate
+                      ? {
+                          ...LOOP,
+                          times: [0, reachAt[i], reachAt[i + 1], RESET_AT, 1],
+                        }
+                      : { duration: 0 }
+                  }
+                />
+              </span>
+            ) : null}
+            <StepDot animate={animate} reachAt={reachAt[i]} />
+            <div className="-mt-0.5">
+              <p className="font-semibold text-foreground">{step.title}</p>
+              <p className="mt-0.5 text-sm text-muted-foreground">
+                {step.text}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    );
+  }
 
   return (
-    <ol ref={ref} className="relative grid grid-cols-3">
+    <ol ref={ref} className={cn("relative grid grid-cols-3", className)}>
       {/* Trilho apagado e linha que se preenche por cima */}
       <span
         aria-hidden
@@ -45,7 +141,7 @@ export function StepsTrack({ steps }: { steps: string[] }) {
           }
           transition={
             animate
-              ? { ...loop, times: [0, reachAt[0], FILL_END, RESET_AT, 1] }
+              ? { ...LOOP, times: [0, reachAt[0], FILL_END, RESET_AT, 1] }
               : { duration: 0 }
           }
         />
@@ -57,7 +153,7 @@ export function StepsTrack({ steps }: { steps: string[] }) {
               opacity: [0, 1, 1, 0, 0],
             }}
             transition={{
-              ...loop,
+              ...LOOP,
               times: [0, reachAt[0], FILL_END, FILL_END + 0.04, 1],
             }}
           />
@@ -66,48 +162,12 @@ export function StepsTrack({ steps }: { steps: string[] }) {
 
       {steps.map((step, i) => (
         <li
-          key={step}
+          key={step.title}
           className="relative flex flex-col items-center gap-3 text-center"
         >
-          <span className="relative flex size-5 items-center justify-center rounded-full border-2 border-[#2459f5] bg-background dark:border-[#4d8cff]">
-            <motion.span
-              className="size-2.5 rounded-full bg-[#2459f5] dark:bg-[#4d8cff]"
-              initial={false}
-              animate={
-                animate
-                  ? { scale: [0, 0, 1.5, 1, 1, 0], opacity: [0, 0, 1, 1, 1, 0] }
-                  : { scale: 1, opacity: 1 }
-              }
-              transition={
-                animate
-                  ? {
-                      ...loop,
-                      times: [
-                        0,
-                        reachAt[i],
-                        reachAt[i] + 0.04,
-                        reachAt[i] + 0.08,
-                        RESET_AT,
-                        1,
-                      ],
-                    }
-                  : { duration: 0 }
-              }
-            />
-            {animate ? (
-              <motion.span
-                aria-hidden
-                className="absolute inset-0 rounded-full border-2 border-[#4d8cff]"
-                animate={{ scale: [1, 1, 2.2, 2.2], opacity: [0, 0.8, 0, 0] }}
-                transition={{
-                  ...loop,
-                  times: [0, reachAt[i], Math.min(reachAt[i] + 0.12, 0.99), 1],
-                }}
-              />
-            ) : null}
-          </span>
-          <span className="text-xs font-semibold text-foreground min-[400px]:text-sm sm:text-base">
-            {step}
+          <StepDot animate={animate} reachAt={reachAt[i]} />
+          <span className="text-sm font-semibold text-foreground xl:text-base">
+            {step.title}
           </span>
         </li>
       ))}

@@ -53,7 +53,17 @@ export const WHAT_WE_DO_CONSULTING: WhatWeDoConsulting = {
   icon: Compass,
   title: "Consultoria",
   description: "Apoio experiente para o seu time de tecnologia.",
-  steps: ["Diagnóstico", "Plano", "Acompanhamento"],
+  steps: [
+    {
+      title: "Diagnóstico",
+      text: "Entendemos como o time e os sistemas funcionam hoje.",
+    },
+    { title: "Plano", text: "Definimos prioridades e os próximos passos." },
+    {
+      title: "Acompanhamento",
+      text: "Seguimos junto com o time durante a execução.",
+    },
+  ],
   scope: "Planejamento de sistemas, liderança de times e reforço de equipe.",
   cta: {
     label: "Falar sobre consultoria",
