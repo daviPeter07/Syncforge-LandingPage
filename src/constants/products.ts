@@ -40,6 +40,7 @@ export const PRODUCTS: ProductItem[] = [
     name: "SIGEM",
     category: "Gestão empresarial (ERP)",
     status: "coming-soon",
+    launchYear: "2027",
     summary:
       "Um sistema de gestão mais completo para pequenas e médias empresas, com lançamento previsto para 2027.",
     tags: [],

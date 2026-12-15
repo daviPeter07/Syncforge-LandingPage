@@ -10,6 +10,8 @@ export interface ProductItem {
   name: string;
   category: string;
   status: ProductStatus;
+  /** Ano previsto de lançamento (produtos "em breve"). */
+  launchYear?: string;
   summary: string;
   tags: string[];
   icon: LucideIcon;

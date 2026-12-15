@@ -134,13 +134,15 @@ export function UpcomingProductCard({ product }: { product: ProductItem }) {
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="font-semibold text-foreground">{product.name}</h3>
-          <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+          <span className="rounded-full border border-amber-300 bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900 dark:border-amber-300/40 dark:bg-amber-300/15 dark:text-amber-200">
             {PRODUCT_STATUS_LABELS[product.status]}
+            {product.launchYear ? ` · ${product.launchYear}` : null}
           </span>
         </div>
         <p className="mt-1 text-sm text-muted-foreground">{product.summary}</p>
       </div>
-      <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#2459f5] dark:text-[#4d8cff]">
+      {/* O card todo é o link; este "botão" deixa claro onde clicar. */}
+      <span className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 self-start rounded-full border border-[#2459f5]/40 px-4 text-sm font-semibold text-[#2459f5] transition-colors group-hover:border-[#2459f5] group-hover:bg-[#2459f5] group-hover:text-white sm:self-auto dark:border-[#7da8ff]/40 dark:text-[#7da8ff] dark:group-hover:text-white">
         {product.whatsapp?.label}
         <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
       </span>
