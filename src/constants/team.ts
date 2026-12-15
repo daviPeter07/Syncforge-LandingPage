@@ -3,8 +3,7 @@ import type { TeamMember } from "@/types/team";
 export const TEAM_HEADING = {
   eyebrow: "Equipe",
   title: "Quem está por trás da SyncForge",
-  description:
-    "Conheça quem está à frente da SyncForge, cuidando da visão, das decisões e da transformação das ideias em algo que realmente funciona.",
+  description: "Quem cuida de cada projeto, da ideia à entrega.",
 };
 
 /** Texto acima dos cards: o time ainda vai crescer. */
