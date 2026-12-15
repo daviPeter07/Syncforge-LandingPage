@@ -8,9 +8,15 @@ import { InteractiveHoverButton } from "@/components/magicui/interactive-hover-b
 import { Reveal } from "@/components/Reveal";
 import { AVATAR_URLS } from "@/constants/clients";
 import { CONTACT_WHATSAPP_HREF } from "@/constants/contact";
-import { HERO_ANNOUNCEMENT, HERO_TRUST_TEXT } from "@/constants/hero";
+import {
+  HERO_ANNOUNCEMENT,
+  HERO_SUBTITLE,
+  HERO_TRUST_TEXT,
+} from "@/constants/hero";
 import { useSmoothScroll } from "@/hooks/use-smooth-scroll";
 import { HeroVisual } from "./HeroVisual";
+
+const HERO_AVATAR_LIMIT = 5;
 
 export function Hero() {
   const { scrollToId } = useSmoothScroll();
@@ -49,9 +55,7 @@ export function Hero() {
 
           <Reveal delay={0.2}>
             <p className="mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Vendas, estoque, contas e clientes organizados em um só lugar.
-              Você conta como funciona a sua empresa e a gente cria a solução,
-              explicando tudo de forma simples.
+              {HERO_SUBTITLE}
             </p>
           </Reveal>
 
@@ -79,7 +83,12 @@ export function Hero() {
 
           <Reveal delay={0.4}>
             <div className="mt-10 flex items-center gap-4">
-              <AvatarCircles avatarUrls={AVATAR_URLS} />
+              {/* Poucos logos + contador: a fileira cabe ao lado do texto no celular. */}
+              <AvatarCircles
+                className="shrink-0"
+                avatarUrls={AVATAR_URLS.slice(0, HERO_AVATAR_LIMIT)}
+                numPeople={Math.max(0, AVATAR_URLS.length - HERO_AVATAR_LIMIT)}
+              />
               <p className="text-left text-sm text-muted-foreground">
                 {HERO_TRUST_TEXT}
               </p>

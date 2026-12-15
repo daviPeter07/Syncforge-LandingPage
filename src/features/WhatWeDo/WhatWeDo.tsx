@@ -1,0 +1,200 @@
+"use client";
+
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { DeviceShowcase } from "@/components/DeviceMockups";
+import { Reveal } from "@/components/Reveal";
+import { SectionHeading } from "@/components/SectionHeading";
+import {
+  WHAT_WE_DO_AUDIENCES,
+  WHAT_WE_DO_CONSULTING,
+  WHAT_WE_DO_CUSTOM,
+  WHAT_WE_DO_HEADING,
+  WHAT_WE_DO_PRODUCTS,
+} from "@/constants/what-we-do";
+import { useSmoothScroll } from "@/hooks/use-smooth-scroll";
+import { cn } from "@/utils";
+import { StepsTrack } from "./StepsTrack";
+
+type CtaVariant = "solid-white" | "outline" | "link";
+
+function Cta({
+  cta,
+  variant,
+}: {
+  cta: { label: string; href: string };
+  variant: CtaVariant;
+}) {
+  const { scrollToId } = useSmoothScroll();
+  const isAnchor = cta.href.startsWith("#");
+  const Icon = isAnchor ? ArrowRight : ArrowUpRight;
+  const className = cn(
+    "group inline-flex items-center gap-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2",
+    variant === "solid-white" &&
+      "h-12 justify-center rounded-full bg-white px-6 text-[#1638b8] hover:bg-white/90 focus-visible:ring-white",
+    variant === "outline" &&
+      "h-12 justify-center rounded-full border border-border bg-background px-6 text-foreground hover:border-[#4d8cff] hover:text-[#2459f5] focus-visible:ring-[#4d8cff]/60 dark:border-white/15 dark:hover:text-[#7da8ff]",
+    variant === "link" &&
+      "rounded-md text-[#2459f5] hover:text-[#1d4bd6] focus-visible:ring-[#4d8cff]/60 dark:text-[#7da8ff] dark:hover:text-[#9ec0ff]",
+  );
+  const content = (
+    <>
+      {cta.label}
+      <Icon className="size-4 transition-transform group-hover:translate-x-0.5" />
+    </>
+  );
+
+  if (isAnchor) {
+    return (
+      <button
+        type="button"
+        onClick={() => scrollToId(cta.href)}
+        className={className}
+      >
+        {content}
+      </button>
+    );
+  }
+
+  return (
+    <a
+      href={cta.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={className}
+    >
+      {content}
+    </a>
+  );
+}
+
+/** Destaque da seção: bloco azul sólido. */
+function CustomBlock() {
+  const { icon: Icon, title, description, tags, cta } = WHAT_WE_DO_CUSTOM;
+
+  return (
+    <article className="relative flex h-full flex-col overflow-hidden rounded-[2rem] bg-[#2459f5] p-7 text-white shadow-[0_30px_80px_rgba(36,89,245,0.35)] sm:p-9">
+      <Icon
+        aria-hidden
+        strokeWidth={1}
+        className="pointer-events-none absolute -top-10 -right-16 size-[22rem] text-white/10 lg:top-auto lg:-right-20 lg:bottom-28 lg:size-[26rem]"
+      />
+
+      <span className="flex size-12 items-center justify-center rounded-2xl bg-white/15">
+        <Icon className="size-6" />
+      </span>
+      <h3 className="mt-6 text-3xl font-semibold tracking-[-0.03em] sm:text-[2.6rem] sm:leading-[1.05]">
+        {title}
+      </h3>
+      <p className="mt-2 max-w-sm text-lg text-white/80">{description}</p>
+
+      {/* Chips e botão juntos embaixo; o respiro fica entre título e ação. */}
+      <ul className="relative mt-6 flex flex-wrap gap-2 lg:mt-auto lg:pt-10">
+        {tags.map((tag) => (
+          <li
+            key={tag}
+            className="rounded-full bg-white/12 px-3.5 py-1.5 text-sm font-medium ring-1 ring-white/20"
+          >
+            {tag}
+          </li>
+        ))}
+      </ul>
+      <div className="relative pt-8">
+        <Cta cta={cta} variant="solid-white" />
+      </div>
+    </article>
+  );
+}
+
+/** Produto próprio: mockup de computador e celular saindo pela borda de baixo. */
+function ProductsBlock() {
+  const { title, description, screens, cta } = WHAT_WE_DO_PRODUCTS;
+
+  return (
+    <article className="relative flex h-full flex-col overflow-hidden rounded-[2rem] border border-border/70 bg-linear-to-b from-[#4d8cff]/10 to-card/60 dark:border-white/10 dark:from-[#4d8cff]/15 dark:to-card/40">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 p-7 pb-6 sm:px-8">
+        <div>
+          <h3 className="text-2xl font-semibold tracking-[-0.03em]">{title}</h3>
+          <p className="mt-1 text-muted-foreground">{description}</p>
+        </div>
+        <Cta cta={cta} variant="link" />
+      </div>
+
+      {/* Computador e celular saindo pela borda de baixo do bloco. */}
+      <div className="relative mt-auto h-48 overflow-hidden px-7 sm:h-56 sm:px-8">
+        <DeviceShowcase
+          desktop={screens.desktop}
+          mobile={screens.mobile}
+          alt={screens.alt}
+          sizes="(min-width: 1024px) 40vw, 90vw"
+        />
+      </div>
+    </article>
+  );
+}
+
+/** Consultoria: etapas reais do trabalho, ligadas por uma linha. */
+function ConsultingBlock() {
+  const { title, description, steps, scope, cta } = WHAT_WE_DO_CONSULTING;
+
+  return (
+    <article className="flex h-full flex-col rounded-[2rem] border border-border/70 bg-card/70 p-7 sm:p-8 dark:border-white/10 dark:bg-card/50">
+      <h3 className="text-2xl font-semibold tracking-[-0.03em]">{title}</h3>
+      <p className="mt-1 text-muted-foreground">{description}</p>
+
+      <div className="mt-7">
+        <StepsTrack steps={steps} />
+      </div>
+
+      <p className="mt-6 text-sm text-muted-foreground">{scope}</p>
+      <div className="mt-auto pt-6">
+        <Cta cta={cta} variant="outline" />
+      </div>
+    </article>
+  );
+}
+
+export function WhatWeDo() {
+  return (
+    <section id="o-que-fazemos" className="relative px-6 py-24 sm:py-32">
+      <div className="mx-auto max-w-7xl">
+        <SectionHeading
+          eyebrow={WHAT_WE_DO_HEADING.eyebrow}
+          title={WHAT_WE_DO_HEADING.title}
+        />
+
+        <Reveal delay={0.15}>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-sm text-muted-foreground">
+            {WHAT_WE_DO_AUDIENCES.map((audience) => {
+              const AudienceIcon = audience.icon;
+
+              return (
+                <span
+                  key={audience.tag}
+                  className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 py-1.5 pr-1.5 pl-3.5 font-semibold text-foreground dark:border-white/10"
+                >
+                  <AudienceIcon className="size-4 text-[#2459f5] dark:text-[#7da8ff]" />
+                  {audience.label}
+                  <span className="rounded-full bg-[#2459f5] px-2 py-0.5 text-[11px] font-bold text-white">
+                    {audience.tag}
+                  </span>
+                </span>
+              );
+            })}
+          </div>
+        </Reveal>
+
+        <div className="mt-14 grid gap-5 lg:grid-cols-[1.2fr_1fr] lg:grid-rows-[auto_auto]">
+          <Reveal className="lg:row-span-2">
+            <CustomBlock />
+          </Reveal>
+          <Reveal delay={0.1}>
+            <ProductsBlock />
+          </Reveal>
+          <Reveal delay={0.18}>
+            <ConsultingBlock />
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}

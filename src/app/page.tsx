@@ -10,6 +10,10 @@ const About = nextDynamic(
   () => import("@/features/About").then((mod) => mod.About),
   { ssr: true },
 );
+const WhatWeDo = nextDynamic(
+  () => import("@/features/WhatWeDo").then((mod) => mod.WhatWeDo),
+  { ssr: true },
+);
 const Products = nextDynamic(
   () => import("@/features/Products").then((mod) => mod.Products),
   { ssr: true },
@@ -45,6 +49,7 @@ export default function HomePage() {
       <main className="relative">
         <Hero />
         <About />
+        <WhatWeDo />
         <Products />
         <Team />
         <Clients />
