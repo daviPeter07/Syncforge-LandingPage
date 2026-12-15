@@ -92,7 +92,7 @@ export function SwipeRow({
         aria-roledescription="carrossel"
         aria-label={label}
         className={cn(
-          "-mx-6 -my-6 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-[calc((100vw-min(28rem,calc(100vw-4rem)))/2)] py-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          "relative -mx-6 -my-6 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-[calc((100vw-min(28rem,calc(100vw-4rem)))/2)] py-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
           mode.row,
           gridClassName,
         )}
