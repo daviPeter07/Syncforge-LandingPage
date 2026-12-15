@@ -95,7 +95,8 @@ export function Hero() {
           </Reveal>
         </div>
 
-        <Reveal delay={0.2} className="flex justify-center">
+        {/* No celular o círculo ficava abaixo da dobra e cortado: só aparece do sm em diante. */}
+        <Reveal delay={0.2} className="hidden justify-center sm:flex">
           {/* O visual tem 440px fixos (raios da órbita em px); a caixa externa
               reserva o tamanho já escalado para não estourar o grid. */}
           <div className="relative size-[300px] sm:size-[400px] lg:size-[440px]">
