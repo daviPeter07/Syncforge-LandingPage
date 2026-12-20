@@ -1,5 +1,4 @@
 import {
-  Blocks,
   BriefcaseBusiness,
   CalendarClock,
   ChartNoAxesCombined,
@@ -15,7 +14,6 @@ import {
   ShoppingCart,
   Store,
   TrendingUp,
-  UsersRound,
   WalletCards,
 } from "lucide-react";
 import type {
@@ -84,6 +82,7 @@ export const SERVICE_CONSULTATION_SERVICES: ConsultationOption[] = [
   },
 ];
 
+/** Cada pergunta tem no máximo 4 alternativas. */
 export const SERVICE_CONSULTATION_QUESTIONS: ConsultationQuestion[] = [
   {
     id: "problem",
@@ -106,28 +105,16 @@ export const SERVICE_CONSULTATION_QUESTIONS: ConsultationQuestion[] = [
         icon: ShoppingCart,
       },
       {
-        value: "customers",
-        label: "Meus clientes e vendas estão desorganizados",
-        description: "Perco contatos e não consigo acompanhar oportunidades.",
-        icon: UsersRound,
-      },
-      {
         value: "sales",
-        label: "Preciso controlar melhor minhas vendas, caixa e estoque",
-        description:
-          "Quero registrar e acompanhar a operação com mais rapidez.",
+        label: "Controlo vendas, caixa e estoque no papel ou em planilhas",
+        description: "Quero registrar e acompanhar a operação em um só lugar.",
         icon: WalletCards,
       },
       {
-        value: "management",
-        label: "Dependo de muitas planilhas para gerenciar a empresa",
-        description: "Preciso centralizar dados, setores e processos.",
-        icon: Blocks,
-      },
-      {
         value: "service",
-        label: "Meu atendimento está tomando tempo demais",
-        description: "Quero responder clientes com mais rapidez e organização.",
+        label: "Perco tempo e clientes no atendimento",
+        description:
+          "Quero responder clientes rápido e não perder nenhum contato.",
         icon: MessageCircleMore,
       },
     ],
@@ -219,23 +206,17 @@ export function getRecommendedServices(
   } else if (problem === "ecommerce") {
     primary = "online-store";
     secondary = isEstablished ? "business-management" : "automatic-service";
-  } else if (problem === "customers") {
-    primary = "customers-and-sales";
-    secondary = "automatic-service";
   } else if (problem === "sales") {
     if (isEstablished || hasGrowthBudget) {
       primary = "business-management";
-      secondary = "sales-cash-stock";
+      secondary = "process-automation";
     } else if (hasEntryBudget || isStarting) {
       primary = "sales-register";
       secondary = "sales-cash-stock";
     } else {
       primary = "sales-cash-stock";
-      secondary = "customers-and-sales";
+      secondary = "process-automation";
     }
-  } else if (problem === "management") {
-    primary = hasEntryBudget ? "process-automation" : "business-management";
-    secondary = hasEntryBudget ? "sales-cash-stock" : "process-automation";
   } else if (problem === "service") {
     primary = "automatic-service";
     secondary = "customers-and-sales";
