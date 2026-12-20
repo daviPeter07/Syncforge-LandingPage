@@ -8,6 +8,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { WhatsappIcon } from "@/components/icons/WhatsappIcon";
 import { SyncForgeLogo } from "@/components/SyncForgeLogo";
@@ -91,52 +92,56 @@ function ConsultationOptionButton({
 }
 
 interface ConsultationLoadingProps {
-  durationMs: number;
   completedSteps: number;
   animated: boolean;
 }
 
 function ConsultationLoading({
-  durationMs,
   completedSteps,
   animated,
 }: ConsultationLoadingProps) {
+  const activeIllustration = Math.min(
+    completedSteps,
+    LOADING.illustrations.length - 1,
+  );
+
   return (
     <output
       aria-live="polite"
       className="flex flex-col items-center py-6 text-center sm:py-10"
     >
-      <div className="relative size-32">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 120 120"
-          className="absolute inset-0 -rotate-90"
+      <div className="w-full max-w-[20rem] rounded-[2rem] bg-[#f2f6ff] px-5 py-4 dark:bg-[#e8eeff]">
+        <motion.div
+          className="relative h-40 w-full sm:h-48"
+          animate={animated ? { y: [0, -6, 0] } : undefined}
+          transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
         >
-          <circle
-            cx="60"
-            cy="60"
-            r="54"
-            fill="none"
-            strokeWidth="5"
-            className="stroke-border/60"
-          />
-          <motion.circle
-            cx="60"
-            cy="60"
-            r="54"
-            fill="none"
-            strokeWidth="5"
-            strokeLinecap="round"
-            stroke="#4d8cff"
-            initial={{ pathLength: animated ? 0 : 1 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: durationMs / 1000, ease: "easeInOut" }}
-          />
-        </svg>
-        <SyncForgeLogo animated={animated} className="absolute inset-8" />
+          {LOADING.illustrations.map((illustration, index) => {
+            const active = index === activeIllustration;
+
+            return (
+              <motion.div
+                key={illustration.src}
+                className="absolute inset-0"
+                initial={false}
+                animate={{ opacity: active ? 1 : 0, scale: active ? 1 : 0.94 }}
+                transition={{ duration: animated ? 0.35 : 0 }}
+              >
+                <Image
+                  src={illustration.src}
+                  alt=""
+                  fill
+                  unoptimized
+                  sizes="19rem"
+                  className="object-contain"
+                />
+              </motion.div>
+            );
+          })}
+        </motion.div>
       </div>
 
-      <h2 className="mt-6 text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
+      <h2 className="mt-4 text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
         {LOADING.title}
       </h2>
 
@@ -205,6 +210,13 @@ export function ServiceConsultation() {
       : phase === "result"
         ? RESULT.progress
         : COPY.questionProgress(step + 1, QUESTION_COUNT);
+
+  useEffect(() => {
+    for (const illustration of LOADING.illustrations) {
+      const image = new window.Image();
+      image.src = illustration.src;
+    }
+  }, []);
 
   useEffect(() => {
     if (phase !== "loading") {
@@ -324,6 +336,11 @@ export function ServiceConsultation() {
                 <ArrowLeft aria-hidden className="size-4" />
                 {COPY.back}
               </button>
+            ) : phase === "loading" ? (
+              <span className="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
+                <SyncForgeLogo animated={false} className="size-6" />
+                SyncForge
+              </span>
             ) : (
               <span />
             )}
@@ -341,15 +358,18 @@ export function ServiceConsultation() {
             className="h-1 bg-border/50"
           >
             <div
-              className="h-full bg-[#4d8cff] transition-[width] duration-300 ease-out motion-reduce:transition-none"
-              style={{ width: `${progress}%` }}
+              className="h-full bg-[#4d8cff] transition-[width] ease-out motion-reduce:transition-none"
+              style={{
+                width: `${progress}%`,
+                transitionDuration:
+                  phase === "loading" ? `${loadingDuration}ms` : "300ms",
+              }}
             />
           </div>
 
           <div className="p-4 sm:p-8">
             {phase === "loading" ? (
               <ConsultationLoading
-                durationMs={loadingDuration}
                 completedSteps={completedSteps}
                 animated={animated}
               />

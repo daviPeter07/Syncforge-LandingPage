@@ -208,6 +208,23 @@ export const SERVICE_CONSULTATION_COPY = {
       "Avaliando a fase do seu negócio",
       "Escolhendo a solução ideal",
     ],
+    /**
+     * Uma ilustração por etapa, na mesma ordem de `steps`.
+     * Ilustrações do unDraw (undraw.co), de uso comercial livre, na cor da marca.
+     */
+    illustrations: [
+      {
+        src: "/illustrations/consulta/entendendo.svg",
+        width: 800,
+        height: 600,
+      },
+      {
+        src: "/illustrations/consulta/pesquisando.svg",
+        width: 880,
+        height: 737,
+      },
+      { src: "/illustrations/consulta/ideia.svg", width: 877, height: 797 },
+    ],
     /** Duração da tela de análise em milissegundos. */
     durationMs: 4000,
     reducedMotionDurationMs: 1500,
