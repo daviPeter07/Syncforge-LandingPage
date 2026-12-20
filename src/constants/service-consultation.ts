@@ -242,3 +242,38 @@ export function getRecommendedServices(
     .map((id) => SERVICES_BY_ID.get(id))
     .filter((service): service is ConsultationOption => Boolean(service));
 }
+
+export const SERVICE_CONSULTATION_COPY = {
+  title: "Descubra a solução certa para o seu negócio",
+  description:
+    "Responda 3 perguntas rápidas e veja qual solução combina com o momento da sua empresa.",
+  duration: "Leva menos de 1 minuto",
+  back: "Voltar",
+  questionProgress: (current: number, total: number) =>
+    `Pergunta ${current} de ${total}`,
+  result: {
+    progress: "Sua recomendação",
+    title: "O que recomendamos para você",
+    description:
+      "Marque o que você quer conversar com a gente. Pode ser uma opção ou as duas.",
+    primaryBadge: "Mais indicada",
+    secondaryBadge: "Também combina",
+    contactTitle: "Como podemos te chamar?",
+    nameLabel: "Seu nome",
+    namePlaceholder: "Ex: João Silva",
+    companyLabel: "Empresa",
+    companyPlaceholder: "Ex: Loja do João",
+    optional: "(opcional)",
+    submit: "Continuar no WhatsApp",
+    note: "Abrimos o WhatsApp com suas respostas já escritas. Você revisa antes de enviar.",
+    errors: {
+      name: "Informe seu nome para continuar.",
+      services: "Marque pelo menos uma solução para continuar.",
+    },
+  },
+  whatsapp: {
+    greeting: "Olá, vim pelo atendimento guiado da SyncForge.",
+    servicesTitle: "Soluções escolhidas:",
+    closing: "Gostaria de conversar sobre a melhor solução para o meu negócio.",
+  },
+};
