@@ -7,6 +7,8 @@ export interface ConsultationOption {
   label: string;
   description: string;
   icon: LucideIcon;
+  /** Marca a alternativa com o selo de mais escolhida. */
+  popular?: boolean;
 }
 
 export interface ConsultationQuestion {

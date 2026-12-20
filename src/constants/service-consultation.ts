@@ -97,6 +97,7 @@ export const SERVICE_CONSULTATION_QUESTIONS: ConsultationQuestion[] = [
         description:
           "Preciso de um site para apresentar meu negócio e ser encontrado online.",
         icon: Search,
+        popular: true,
       },
       {
         value: "ecommerce",
@@ -147,6 +148,7 @@ export const SERVICE_CONSULTATION_QUESTIONS: ConsultationQuestion[] = [
         label: "Em crescimento",
         description: "A demanda aumentou e os processos precisam acompanhar.",
         icon: TrendingUp,
+        popular: true,
       },
       {
         value: "established",
@@ -174,6 +176,7 @@ export const SERVICE_CONSULTATION_QUESTIONS: ConsultationQuestion[] = [
         description:
           "Busco uma estrutura completa para a necessidade principal.",
         icon: WalletCards,
+        popular: true,
       },
       {
         value: "growth",
@@ -244,28 +247,22 @@ export function getRecommendedServices(
 }
 
 export const SERVICE_CONSULTATION_COPY = {
-  title: "Descubra a solução certa para o seu negócio",
-  description:
-    "Responda 3 perguntas rápidas e veja qual solução combina com o momento da sua empresa.",
-  duration: "Leva menos de 1 minuto",
+  pageTitle: "Consulta de soluções",
   back: "Voltar",
+  popularBadge: "Mais escolhida",
   questionProgress: (current: number, total: number) =>
     `Pergunta ${current} de ${total}`,
   result: {
-    progress: "Sua recomendação",
-    title: "O que recomendamos para você",
-    description:
-      "Marque o que você quer conversar com a gente. Pode ser uma opção ou as duas.",
+    progress: "Resultado",
+    title: "Recomendamos para você",
     primaryBadge: "Mais indicada",
     secondaryBadge: "Também combina",
-    contactTitle: "Como podemos te chamar?",
     nameLabel: "Seu nome",
     namePlaceholder: "Ex: João Silva",
     companyLabel: "Empresa",
     companyPlaceholder: "Ex: Loja do João",
     optional: "(opcional)",
     submit: "Continuar no WhatsApp",
-    note: "Abrimos o WhatsApp com suas respostas já escritas. Você revisa antes de enviar.",
     errors: {
       name: "Informe seu nome para continuar.",
       services: "Marque pelo menos uma solução para continuar.",

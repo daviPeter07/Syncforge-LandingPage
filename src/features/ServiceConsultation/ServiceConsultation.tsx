@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Check, ChevronRight, Clock } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { WhatsappIcon } from "@/components/icons/WhatsappIcon";
 import { buildWhatsAppHref } from "@/constants/contact";
@@ -58,8 +58,15 @@ function ConsultationOptionButton({
         <Icon className="size-5" />
       </span>
 
-      <span className="min-w-0 flex-1 text-[0.95rem] font-medium leading-snug text-foreground">
-        {option.label}
+      <span className="min-w-0 flex-1">
+        {option.popular ? (
+          <span className="mb-1 inline-flex rounded-full bg-[#4d8cff] px-2 py-0.5 text-[0.7rem] font-semibold leading-4 text-white">
+            {COPY.popularBadge}
+          </span>
+        ) : null}
+        <span className="block text-[0.95rem] font-medium leading-snug text-foreground">
+          {option.label}
+        </span>
       </span>
 
       {selected ? (
@@ -198,25 +205,14 @@ export function ServiceConsultation() {
   return (
     <section
       id="atendimento"
-      className="relative px-4 pt-6 pb-20 sm:px-6 sm:pt-14 sm:pb-32"
+      className="relative px-4 pt-6 pb-20 sm:px-6 sm:pt-12 sm:pb-32"
     >
       <div className="mx-auto max-w-2xl">
-        <header>
-          <h1 className="text-balance text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] sm:text-[2.6rem]">
-            {COPY.title}
-          </h1>
-          <p className="mt-3 max-w-xl text-pretty text-[0.95rem] leading-7 text-muted-foreground sm:text-base">
-            {COPY.description}
-          </p>
-          <p className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-[#4d8cff] sm:mt-4">
-            <Clock aria-hidden className="size-4" />
-            {COPY.duration}
-          </p>
-        </header>
+        <h1 className="sr-only">{COPY.pageTitle}</h1>
 
         <div
           ref={cardRef}
-          className="mt-6 overflow-hidden rounded-3xl border border-border/60 bg-card sm:mt-10"
+          className="overflow-hidden rounded-3xl border border-border/60 bg-card"
         >
           <div className="flex min-h-14 items-center justify-between gap-4 px-4 sm:px-8">
             {step > 0 ? (
@@ -267,11 +263,7 @@ export function ServiceConsultation() {
                   >
                     {RESULT.title}
                   </h2>
-                  <p className="mt-2 text-pretty text-sm leading-6 text-muted-foreground sm:text-base">
-                    {RESULT.description}
-                  </p>
-
-                  <fieldset className="mt-6 grid gap-3 border-0 p-0">
+                  <fieldset className="mt-5 grid gap-3 border-0 p-0">
                     <legend className="sr-only">{RESULT.title}</legend>
                     {recommendedServices.map((service, index) => {
                       const Icon = service.icon;
@@ -283,7 +275,7 @@ export function ServiceConsultation() {
                         <label
                           key={service.value}
                           className={cn(
-                            "flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#4d8cff]/60 sm:gap-4 sm:p-5",
+                            "flex cursor-pointer items-center gap-3 rounded-2xl border p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#4d8cff]/60 sm:gap-4 sm:p-5",
                             selected
                               ? "border-[#4d8cff]/60 bg-[#4d8cff]/8"
                               : "border-border/60 bg-background/40 hover:border-[#4d8cff]/40",
@@ -316,15 +308,12 @@ export function ServiceConsultation() {
                             <strong className="mt-0.5 block text-base font-semibold leading-snug text-foreground">
                               {service.label}
                             </strong>
-                            <span className="mt-1 block text-sm leading-6 text-muted-foreground">
-                              {service.description}
-                            </span>
                           </span>
 
                           <span
                             aria-hidden
                             className={cn(
-                              "mt-1 flex size-6 shrink-0 items-center justify-center rounded-md border transition-colors",
+                              "flex size-6 shrink-0 items-center justify-center rounded-md border transition-colors",
                               selected
                                 ? "border-[#4d8cff] bg-[#4d8cff] text-white"
                                 : "border-border bg-background text-transparent",
@@ -337,12 +326,8 @@ export function ServiceConsultation() {
                     })}
                   </fieldset>
 
-                  <div className="mt-8 border-t border-border/60 pt-7">
-                    <h3 className="text-lg font-semibold tracking-[-0.01em]">
-                      {RESULT.contactTitle}
-                    </h3>
-
-                    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <div className="mt-6 border-t border-border/60 pt-6">
+                    <div className="grid gap-4 sm:grid-cols-2">
                       <label className="grid gap-2 text-sm font-medium">
                         {RESULT.nameLabel}
                         <input
@@ -389,10 +374,6 @@ export function ServiceConsultation() {
                       <WhatsappIcon className="size-5" />
                       {RESULT.submit}
                     </button>
-
-                    <p className="mt-3 text-center text-xs leading-5 text-muted-foreground">
-                      {RESULT.note}
-                    </p>
                   </div>
                 </form>
               ) : currentQuestion ? (
@@ -405,13 +386,9 @@ export function ServiceConsultation() {
                   >
                     {currentQuestion.title}
                   </h2>
-                  <p className="mt-2 text-pretty text-sm leading-6 text-muted-foreground sm:text-base">
-                    {currentQuestion.description}
-                  </p>
-
                   <fieldset
                     aria-labelledby={`consultation-question-${step}`}
-                    className="mt-6 grid min-w-0 gap-2.5 border-0 p-0"
+                    className="mt-5 grid min-w-0 gap-2.5 border-0 p-0"
                   >
                     {currentQuestion.options.map((option) => (
                       <ConsultationOptionButton
