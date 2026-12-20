@@ -137,9 +137,6 @@ export const sendConsultationLeadEmail = async (
     { label: "WhatsApp", value: phoneLabel },
     ...lead.answers,
     { label: "Recomendação", value: lead.recommendation },
-    ...(lead.showcase
-      ? [{ label: "Mostrado no resultado", value: lead.showcase }]
-      : []),
   ];
 
   return transporter.sendMail({
