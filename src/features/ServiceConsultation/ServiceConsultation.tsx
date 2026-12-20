@@ -1,11 +1,19 @@
 "use client";
 
-import { ArrowLeft, Check, ChevronRight } from "lucide-react";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  Check,
+  ChevronRight,
+  LoaderCircle,
+  RotateCcw,
+} from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import { WhatsappIcon } from "@/components/icons/WhatsappIcon";
+import { SyncForgeLogo } from "@/components/SyncForgeLogo";
 import { buildWhatsAppHref } from "@/constants/contact";
 import {
-  getRecommendedServices,
+  getRecommendedService,
   SERVICE_CONSULTATION_COPY,
   SERVICE_CONSULTATION_QUESTIONS,
 } from "@/constants/service-consultation";
@@ -16,10 +24,11 @@ import type {
 import { cn } from "@/utils";
 
 const COPY = SERVICE_CONSULTATION_COPY;
+const LOADING = COPY.loading;
 const RESULT = COPY.result;
+const QUESTION_COUNT = SERVICE_CONSULTATION_QUESTIONS.length;
 
-const INPUT_CLASS =
-  "h-12 w-full rounded-xl border border-border/70 bg-background/60 px-4 text-base outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-[#4d8cff]/70 focus:ring-2 focus:ring-[#4d8cff]/20 sm:text-sm";
+type Phase = "questions" | "loading" | "result";
 
 interface ConsultationOptionButtonProps {
   option: ConsultationOption;
@@ -40,7 +49,7 @@ function ConsultationOptionButton({
       aria-pressed={selected}
       onClick={onSelect}
       className={cn(
-        "group flex w-full items-center gap-3 rounded-2xl border px-3.5 py-3.5 text-left outline-none transition-colors sm:gap-4 sm:px-5 sm:py-4",
+        "group flex w-full items-center gap-3 rounded-2xl border px-3.5 py-4 text-left outline-none transition-colors sm:gap-4 sm:px-5",
         "hover:border-[#4d8cff]/55 hover:bg-[#4d8cff]/6 focus-visible:ring-2 focus-visible:ring-[#4d8cff]/70",
         selected
           ? "border-[#4d8cff]/70 bg-[#4d8cff]/10"
@@ -64,7 +73,7 @@ function ConsultationOptionButton({
             {COPY.popularBadge}
           </span>
         ) : null}
-        <span className="block text-[0.95rem] font-medium leading-snug text-foreground">
+        <span className="block text-base font-medium leading-snug text-foreground">
           {option.label}
         </span>
       </span>
@@ -81,33 +90,147 @@ function ConsultationOptionButton({
   );
 }
 
+interface ConsultationLoadingProps {
+  durationMs: number;
+  completedSteps: number;
+  animated: boolean;
+}
+
+function ConsultationLoading({
+  durationMs,
+  completedSteps,
+  animated,
+}: ConsultationLoadingProps) {
+  return (
+    <output
+      aria-live="polite"
+      className="flex flex-col items-center py-6 text-center sm:py-10"
+    >
+      <div className="relative size-32">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 120 120"
+          className="absolute inset-0 -rotate-90"
+        >
+          <circle
+            cx="60"
+            cy="60"
+            r="54"
+            fill="none"
+            strokeWidth="5"
+            className="stroke-border/60"
+          />
+          <motion.circle
+            cx="60"
+            cy="60"
+            r="54"
+            fill="none"
+            strokeWidth="5"
+            strokeLinecap="round"
+            stroke="#4d8cff"
+            initial={{ pathLength: animated ? 0 : 1 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: durationMs / 1000, ease: "easeInOut" }}
+          />
+        </svg>
+        <SyncForgeLogo animated={animated} className="absolute inset-8" />
+      </div>
+
+      <h2 className="mt-6 text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
+        {LOADING.title}
+      </h2>
+
+      <ul className="mt-6 grid w-full max-w-xs gap-3 text-left">
+        {LOADING.steps.map((label, index) => {
+          const done = index < completedSteps;
+          const active = index === completedSteps;
+
+          return (
+            <li
+              key={label}
+              className={cn(
+                "flex items-center gap-3 text-sm font-medium transition-colors sm:text-base",
+                done || active ? "text-foreground" : "text-muted-foreground/60",
+              )}
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  "flex size-6 shrink-0 items-center justify-center rounded-full transition-colors",
+                  done
+                    ? "bg-[#4d8cff] text-white"
+                    : "bg-[#4d8cff]/10 text-[#4d8cff]",
+                )}
+              >
+                {done ? (
+                  <Check className="size-3.5" />
+                ) : active && animated ? (
+                  <LoaderCircle className="size-3.5 animate-spin" />
+                ) : (
+                  <span className="size-1.5 rounded-full bg-current" />
+                )}
+              </span>
+              {label}
+            </li>
+          );
+        })}
+      </ul>
+    </output>
+  );
+}
+
 export function ServiceConsultation() {
+  const prefersReducedMotion = useReducedMotion();
   const cardRef = useRef<HTMLDivElement>(null);
-  const stepHeadingRef = useRef<HTMLHeadingElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const hasStarted = useRef(false);
   const [step, setStep] = useState(0);
+  const [phase, setPhase] = useState<Phase>("questions");
   const [answers, setAnswers] = useState<ConsultationAnswers>({});
-  const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
-  const [name, setName] = useState("");
-  const [company, setCompany] = useState("");
-  const [error, setError] = useState("");
+  const [completedSteps, setCompletedSteps] = useState(0);
 
-  const questionCount = SERVICE_CONSULTATION_QUESTIONS.length;
-  const isResultStep = step === questionCount;
+  const animated = !prefersReducedMotion;
+  const loadingDuration = animated
+    ? LOADING.durationMs
+    : LOADING.reducedMotionDurationMs;
   const currentQuestion = SERVICE_CONSULTATION_QUESTIONS[step];
-  const recommendedServices = getRecommendedServices(answers);
-  const selectedServices = recommendedServices.filter((service) =>
-    selectedServiceIds.includes(service.value),
-  );
-  const progress = isResultStep
-    ? 100
-    : ((step + 1) / (questionCount + 1)) * 100;
-  const progressLabel = isResultStep
-    ? RESULT.progress
-    : COPY.questionProgress(step + 1, questionCount);
+  const recommendedService = getRecommendedService(answers);
+  const ServiceIcon = recommendedService.icon;
+
+  const progress =
+    phase === "questions" ? ((step + 1) / (QUESTION_COUNT + 1)) * 100 : 100;
+  const progressLabel =
+    phase === "loading"
+      ? LOADING.progress
+      : phase === "result"
+        ? RESULT.progress
+        : COPY.questionProgress(step + 1, QUESTION_COUNT);
 
   useEffect(() => {
-    if (step === 0 && !hasStarted.current) {
+    if (phase !== "loading") {
+      return;
+    }
+
+    const stepCount = LOADING.steps.length;
+    const stepDuration = loadingDuration / (stepCount + 0.4);
+    const timers = Array.from({ length: stepCount }, (_, index) =>
+      window.setTimeout(
+        () => setCompletedSteps(index + 1),
+        stepDuration * (index + 1),
+      ),
+    );
+    timers.push(window.setTimeout(() => setPhase("result"), loadingDuration));
+
+    return () => {
+      for (const timer of timers) {
+        window.clearTimeout(timer);
+      }
+    };
+  }, [phase, loadingDuration]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-runs on every screen change
+  useEffect(() => {
+    if (!hasStarted.current) {
       hasStarted.current = true;
       return;
     }
@@ -115,86 +238,63 @@ export function ServiceConsultation() {
     const cardTop = cardRef.current?.getBoundingClientRect().top ?? 0;
 
     if (cardTop < 0) {
-      const reduceMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-
       window.scrollTo({
         top: window.scrollY + cardTop - 96,
-        behavior: reduceMotion ? "auto" : "smooth",
+        behavior: animated ? "smooth" : "auto",
       });
     }
 
-    stepHeadingRef.current?.focus({ preventScroll: true });
-  }, [step]);
+    headingRef.current?.focus({ preventScroll: true });
+  }, [step, phase]);
 
   const selectOption = (option: ConsultationOption) => {
     if (!currentQuestion) {
       return;
     }
 
-    const nextAnswers = {
-      ...answers,
+    setAnswers((current) => ({
+      ...current,
       [currentQuestion.id]: option.value,
-    };
+    }));
 
-    setAnswers(nextAnswers);
-
-    if (step === questionCount - 1) {
-      setSelectedServiceIds(
-        getRecommendedServices(nextAnswers).map((service) => service.value),
-      );
+    if (step === QUESTION_COUNT - 1) {
+      setCompletedSteps(0);
+      setPhase("loading");
+      return;
     }
 
     setStep((current) => current + 1);
   };
 
-  const toggleService = (serviceId: string) => {
-    setError("");
-    setSelectedServiceIds((current) =>
-      current.includes(serviceId)
-        ? current.filter((id) => id !== serviceId)
-        : [...current, serviceId],
-    );
-  };
-
   const goBack = () => {
-    setError("");
+    if (phase === "result") {
+      setPhase("questions");
+      return;
+    }
+
     setStep((current) => Math.max(0, current - 1));
   };
 
-  const submitConsultation = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const restart = () => {
+    setAnswers({});
+    setStep(0);
+    setPhase("questions");
+  };
 
-    if (selectedServices.length === 0) {
-      setError(RESULT.errors.services);
-      return;
-    }
-
-    if (!name.trim()) {
-      setError(RESULT.errors.name);
-      return;
-    }
-
-    setError("");
-
+  const openWhatsApp = () => {
     const answerLines = SERVICE_CONSULTATION_QUESTIONS.flatMap((question) => {
       const option = question.options.find(
         (item) => item.value === answers[question.id],
       );
 
-      return option ? [`${question.title}\n${option.label}`, ""] : [];
+      return option ? [`${question.summaryLabel}: ${option.label}`] : [];
     });
 
     const message = [
       COPY.whatsapp.greeting,
       "",
-      `Nome: ${name.trim()}`,
-      ...(company.trim() ? [`Empresa: ${company.trim()}`] : []),
-      "",
       ...answerLines,
-      COPY.whatsapp.servicesTitle,
-      ...selectedServices.map((service) => `- ${service.label}`),
+      `${COPY.whatsapp.recommendationLabel}: ${recommendedService.label}`,
       "",
       COPY.whatsapp.closing,
     ].join("\n");
@@ -215,7 +315,7 @@ export function ServiceConsultation() {
           className="overflow-hidden rounded-3xl border border-border/60 bg-card"
         >
           <div className="flex min-h-14 items-center justify-between gap-4 px-4 sm:px-8">
-            {step > 0 ? (
+            {(phase === "questions" && step > 0) || phase === "result" ? (
               <button
                 type="button"
                 onClick={goBack}
@@ -227,10 +327,7 @@ export function ServiceConsultation() {
             ) : (
               <span />
             )}
-            <p
-              aria-live="polite"
-              className="text-sm font-medium text-muted-foreground"
-            >
+            <p className="text-sm font-medium text-muted-foreground">
               {progressLabel}
             </p>
           </div>
@@ -250,158 +347,87 @@ export function ServiceConsultation() {
           </div>
 
           <div className="p-4 sm:p-8">
-            <div
-              key={step}
-              className="animate-in fade-in duration-200 motion-reduce:animate-none"
-            >
-              {isResultStep ? (
-                <form onSubmit={submitConsultation} noValidate>
-                  <h2
-                    ref={stepHeadingRef}
-                    tabIndex={-1}
-                    className="scroll-mt-28 text-balance text-2xl font-semibold tracking-[-0.02em] outline-none sm:text-[1.75rem]"
-                  >
-                    {RESULT.title}
-                  </h2>
-                  <fieldset className="mt-5 grid gap-3 border-0 p-0">
-                    <legend className="sr-only">{RESULT.title}</legend>
-                    {recommendedServices.map((service, index) => {
-                      const Icon = service.icon;
-                      const selected = selectedServiceIds.includes(
-                        service.value,
-                      );
+            {phase === "loading" ? (
+              <ConsultationLoading
+                durationMs={loadingDuration}
+                completedSteps={completedSteps}
+                animated={animated}
+              />
+            ) : phase === "result" ? (
+              <motion.div
+                initial={animated ? { opacity: 0, y: 12 } : false}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                className="flex flex-col items-center py-4 text-center sm:py-8"
+              >
+                <span className="rounded-full bg-[#4d8cff]/10 px-3 py-1 text-sm font-semibold text-[#4d8cff]">
+                  {RESULT.badge}
+                </span>
 
-                      return (
-                        <label
-                          key={service.value}
-                          className={cn(
-                            "flex cursor-pointer items-center gap-3 rounded-2xl border p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#4d8cff]/60 sm:gap-4 sm:p-5",
-                            selected
-                              ? "border-[#4d8cff]/60 bg-[#4d8cff]/8"
-                              : "border-border/60 bg-background/40 hover:border-[#4d8cff]/40",
-                          )}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={selected}
-                            onChange={() => toggleService(service.value)}
-                            className="sr-only"
-                          />
+                <span className="mt-6 flex size-16 items-center justify-center rounded-2xl bg-linear-to-br from-[#77a7ff] via-[#2459f5] to-[#0a3499] text-white shadow-[0_18px_40px_-16px_rgba(36,89,245,0.7)]">
+                  <ServiceIcon aria-hidden className="size-8" />
+                </span>
 
-                          <span
-                            className={cn(
-                              "flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors sm:size-11",
-                              selected
-                                ? "bg-[#4d8cff] text-white"
-                                : "bg-[#4d8cff]/10 text-[#4d8cff]",
-                            )}
-                          >
-                            <Icon className="size-5" />
-                          </span>
+                <h2
+                  ref={headingRef}
+                  tabIndex={-1}
+                  className="mt-5 max-w-md text-balance text-2xl font-semibold leading-tight tracking-[-0.02em] outline-none sm:text-3xl"
+                >
+                  {recommendedService.label}
+                </h2>
+                {recommendedService.description ? (
+                  <p className="mt-3 max-w-md text-pretty text-base leading-7 text-muted-foreground">
+                    {recommendedService.description}
+                  </p>
+                ) : null}
 
-                          <span className="min-w-0 flex-1">
-                            <span className="block text-xs font-semibold text-[#4d8cff]">
-                              {index === 0
-                                ? RESULT.primaryBadge
-                                : RESULT.secondaryBadge}
-                            </span>
-                            <strong className="mt-0.5 block text-base font-semibold leading-snug text-foreground">
-                              {service.label}
-                            </strong>
-                          </span>
+                <button
+                  type="button"
+                  onClick={openWhatsApp}
+                  className="mt-8 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-[#4d8cff] px-6 text-base font-semibold text-white transition-colors hover:bg-[#3f7fe9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                >
+                  <WhatsappIcon className="size-5" />
+                  {RESULT.submit}
+                </button>
 
-                          <span
-                            aria-hidden
-                            className={cn(
-                              "flex size-6 shrink-0 items-center justify-center rounded-md border transition-colors",
-                              selected
-                                ? "border-[#4d8cff] bg-[#4d8cff] text-white"
-                                : "border-border bg-background text-transparent",
-                            )}
-                          >
-                            <Check className="size-4" />
-                          </span>
-                        </label>
-                      );
-                    })}
-                  </fieldset>
+                <button
+                  type="button"
+                  onClick={restart}
+                  className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60"
+                >
+                  <RotateCcw aria-hidden className="size-4" />
+                  {RESULT.restart}
+                </button>
+              </motion.div>
+            ) : currentQuestion ? (
+              <div
+                key={step}
+                className="animate-in fade-in duration-200 motion-reduce:animate-none"
+              >
+                <h2
+                  id={`consultation-question-${step}`}
+                  ref={headingRef}
+                  tabIndex={-1}
+                  className="scroll-mt-28 text-balance text-2xl font-semibold tracking-[-0.02em] outline-none sm:text-[1.75rem]"
+                >
+                  {currentQuestion.title}
+                </h2>
 
-                  <div className="mt-6 border-t border-border/60 pt-6">
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <label className="grid gap-2 text-sm font-medium">
-                        {RESULT.nameLabel}
-                        <input
-                          required
-                          value={name}
-                          onChange={(event) => {
-                            setName(event.target.value);
-                            setError("");
-                          }}
-                          placeholder={RESULT.namePlaceholder}
-                          autoComplete="name"
-                          aria-invalid={error === RESULT.errors.name}
-                          className={INPUT_CLASS}
-                        />
-                      </label>
-
-                      <label className="grid gap-2 text-sm font-medium">
-                        <span>
-                          {RESULT.companyLabel}{" "}
-                          <span className="font-normal text-muted-foreground">
-                            {RESULT.optional}
-                          </span>
-                        </span>
-                        <input
-                          value={company}
-                          onChange={(event) => setCompany(event.target.value)}
-                          placeholder={RESULT.companyPlaceholder}
-                          autoComplete="organization"
-                          className={INPUT_CLASS}
-                        />
-                      </label>
-                    </div>
-
-                    {error ? (
-                      <p role="alert" className="mt-4 text-sm text-red-500">
-                        {error}
-                      </p>
-                    ) : null}
-
-                    <button
-                      type="submit"
-                      className="mt-6 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-[#4d8cff] px-6 text-base font-semibold text-white transition-colors hover:bg-[#3f7fe9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                    >
-                      <WhatsappIcon className="size-5" />
-                      {RESULT.submit}
-                    </button>
-                  </div>
-                </form>
-              ) : currentQuestion ? (
-                <div>
-                  <h2
-                    id={`consultation-question-${step}`}
-                    ref={stepHeadingRef}
-                    tabIndex={-1}
-                    className="scroll-mt-28 text-balance text-2xl font-semibold tracking-[-0.02em] outline-none sm:text-[1.75rem]"
-                  >
-                    {currentQuestion.title}
-                  </h2>
-                  <fieldset
-                    aria-labelledby={`consultation-question-${step}`}
-                    className="mt-5 grid min-w-0 gap-2.5 border-0 p-0"
-                  >
-                    {currentQuestion.options.map((option) => (
-                      <ConsultationOptionButton
-                        key={option.value}
-                        option={option}
-                        selected={answers[currentQuestion.id] === option.value}
-                        onSelect={() => selectOption(option)}
-                      />
-                    ))}
-                  </fieldset>
-                </div>
-              ) : null}
-            </div>
+                <fieldset
+                  aria-labelledby={`consultation-question-${step}`}
+                  className="mt-5 grid min-w-0 gap-2.5 border-0 p-0"
+                >
+                  {currentQuestion.options.map((option) => (
+                    <ConsultationOptionButton
+                      key={option.value}
+                      option={option}
+                      selected={answers[currentQuestion.id] === option.value}
+                      onSelect={() => selectOption(option)}
+                    />
+                  ))}
+                </fieldset>
+              </div>
+            ) : null}
           </div>
         </div>
       </div>

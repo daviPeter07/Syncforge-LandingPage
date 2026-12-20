@@ -1,8 +1,8 @@
 import {
   BriefcaseBusiness,
-  CalendarClock,
   ChartNoAxesCombined,
   CircleDollarSign,
+  CircleHelp,
   ContactRound,
   MessageCircleMore,
   Monitor,
@@ -86,98 +86,65 @@ export const SERVICE_CONSULTATION_SERVICES: ConsultationOption[] = [
 export const SERVICE_CONSULTATION_QUESTIONS: ConsultationQuestion[] = [
   {
     id: "problem",
-    title: "Qual problema mais atrapalha seu negócio hoje?",
-    description: "Escolha a situação que mais se aproxima da sua rotina.",
+    title: "O que mais te atrapalha hoje?",
+    summaryLabel: "Desafio",
     options: [
       {
         value: "visibility",
-        label:
-          "As pessoas têm dificuldade de encontrar minha empresa na internet",
-        description:
-          "Preciso de um site para apresentar meu negócio e ser encontrado online.",
+        label: "Ninguém me encontra na internet",
         icon: Search,
         popular: true,
       },
       {
         value: "ecommerce",
-        label: "Quero começar a vender pela internet",
-        description: "Preciso organizar produtos, pedidos e pagamentos online.",
+        label: "Quero vender pela internet",
         icon: ShoppingCart,
       },
       {
         value: "sales",
-        label: "Controlo vendas, caixa e estoque no papel ou em planilhas",
-        description: "Quero registrar e acompanhar a operação em um só lugar.",
+        label: "Controlo tudo no caderno ou na planilha",
         icon: WalletCards,
       },
       {
         value: "service",
-        label: "Perco tempo e clientes no atendimento",
-        description:
-          "Quero responder clientes rápido e não perder nenhum contato.",
+        label: "Demoro pra responder meus clientes",
         icon: MessageCircleMore,
       },
     ],
   },
   {
     id: "stage",
-    title: "Em que momento sua empresa está?",
-    description: "Isso define o nível de estrutura ideal para a solução.",
+    title: "Em que fase está o seu negócio?",
+    summaryLabel: "Momento",
     options: [
-      {
-        value: "starting",
-        label: "Começando agora",
-        description: "Estou validando a ideia ou estruturando o negócio.",
-        icon: Rocket,
-      },
+      { value: "starting", label: "Começando agora", icon: Rocket },
       {
         value: "growing",
-        label: "Em crescimento",
-        description: "A demanda aumentou e os processos precisam acompanhar.",
+        label: "Crescendo",
         icon: TrendingUp,
         popular: true,
       },
       {
         value: "established",
-        label: "Empresa consolidada",
-        description: "Preciso integrar setores, dados e decisões.",
+        label: "Já consolidado",
         icon: ChartNoAxesCombined,
       },
     ],
   },
   {
     id: "budget",
-    title: "Qual orçamento você imagina para começar?",
-    description:
-      "Uma estimativa inicial ajuda a indicar a solução mais viável.",
+    title: "Quanto você quer investir pra começar?",
+    summaryLabel: "Investimento",
     options: [
-      {
-        value: "entry",
-        label: "Até R$ 1.000",
-        description: "Quero começar com uma solução mais enxuta.",
-        icon: CircleDollarSign,
-      },
+      { value: "entry", label: "Até R$ 1 mil", icon: CircleDollarSign },
       {
         value: "standard",
-        label: "De R$ 1.000 a R$ 3.000",
-        description:
-          "Busco uma estrutura completa para a necessidade principal.",
+        label: "De R$ 1 mil a R$ 3 mil",
         icon: WalletCards,
         popular: true,
       },
-      {
-        value: "growth",
-        label: "De R$ 3.000 a R$ 8.000",
-        description: "Quero uma solução mais ampla e preparada para crescer.",
-        icon: TrendingUp,
-      },
-      {
-        value: "custom",
-        label: "Preciso de um orçamento personalizado",
-        description:
-          "Prefiro definir o investimento depois de avaliar o escopo.",
-        icon: CalendarClock,
-      },
+      { value: "growth", label: "De R$ 3 mil a R$ 8 mil", icon: TrendingUp },
+      { value: "custom", label: "Ainda não sei", icon: CircleHelp },
     ],
   },
 ];
@@ -186,45 +153,45 @@ const SERVICES_BY_ID = new Map(
   SERVICE_CONSULTATION_SERVICES.map((service) => [service.value, service]),
 );
 
-export function getRecommendedServices(
-  answers: ConsultationAnswers,
-): ConsultationOption[] {
-  const problem = answers.problem;
-  const budget = answers.budget;
-  const stage = answers.stage;
-  const hasEntryBudget = budget === "entry";
-  const hasGrowthBudget = budget === "growth";
+function getRecommendedServiceId({
+  problem,
+  stage,
+  budget,
+}: ConsultationAnswers): string {
   const isStarting = stage === "starting";
   const isEstablished = stage === "established";
+  const isSmallBudget = budget === "entry";
+  const isLargeBudget = budget === "growth";
 
-  let primary = "company-website";
-  let secondary = "automatic-service";
-
-  if (problem === "visibility") {
-    primary = "business-page";
-    secondary = "company-website";
-  } else if (problem === "ecommerce") {
-    primary = "online-store";
-    secondary = isEstablished ? "business-management" : "automatic-service";
-  } else if (problem === "sales") {
-    if (isEstablished || hasGrowthBudget) {
-      primary = "business-management";
-      secondary = "process-automation";
-    } else if (hasEntryBudget || isStarting) {
-      primary = "sales-register";
-      secondary = "sales-cash-stock";
-    } else {
-      primary = "sales-cash-stock";
-      secondary = "process-automation";
-    }
-  } else if (problem === "service") {
-    primary = "automatic-service";
-    secondary = "customers-and-sales";
+  switch (problem) {
+    case "visibility":
+      return isEstablished || isLargeBudget
+        ? "company-website"
+        : "business-page";
+    case "ecommerce":
+      return "online-store";
+    case "sales":
+      if (isEstablished || isLargeBudget) {
+        return "business-management";
+      }
+      return isStarting || isSmallBudget
+        ? "sales-register"
+        : "sales-cash-stock";
+    case "service":
+      return isEstablished ? "customers-and-sales" : "automatic-service";
+    default:
+      return "company-website";
   }
+}
 
-  return [primary, secondary]
-    .map((id) => SERVICES_BY_ID.get(id))
-    .filter((service): service is ConsultationOption => Boolean(service));
+/** A solução que o quiz recomenda para as respostas dadas. */
+export function getRecommendedService(
+  answers: ConsultationAnswers,
+): ConsultationOption {
+  return (
+    SERVICES_BY_ID.get(getRecommendedServiceId(answers)) ??
+    SERVICE_CONSULTATION_SERVICES[0]
+  );
 }
 
 export const SERVICE_CONSULTATION_COPY = {
@@ -233,25 +200,27 @@ export const SERVICE_CONSULTATION_COPY = {
   popularBadge: "Mais escolhida",
   questionProgress: (current: number, total: number) =>
     `Pergunta ${current} de ${total}`,
+  loading: {
+    progress: "Analisando",
+    title: "Analisando suas respostas",
+    steps: [
+      "Entendendo seu desafio",
+      "Avaliando a fase do seu negócio",
+      "Escolhendo a solução ideal",
+    ],
+    /** Duração da tela de análise em milissegundos. */
+    durationMs: 4000,
+    reducedMotionDurationMs: 1500,
+  },
   result: {
     progress: "Resultado",
-    title: "Recomendamos para você",
-    primaryBadge: "Mais indicada",
-    secondaryBadge: "Também combina",
-    nameLabel: "Seu nome",
-    namePlaceholder: "Ex: João Silva",
-    companyLabel: "Empresa",
-    companyPlaceholder: "Ex: Loja do João",
-    optional: "(opcional)",
-    submit: "Continuar no WhatsApp",
-    errors: {
-      name: "Informe seu nome para continuar.",
-      services: "Marque pelo menos uma solução para continuar.",
-    },
+    badge: "Sua solução ideal",
+    submit: "Falar no WhatsApp",
+    restart: "Refazer o teste",
   },
   whatsapp: {
-    greeting: "Olá, vim pelo atendimento guiado da SyncForge.",
-    servicesTitle: "Soluções escolhidas:",
-    closing: "Gostaria de conversar sobre a melhor solução para o meu negócio.",
+    greeting: "Olá! Fiz o teste no site da SyncForge.",
+    recommendationLabel: "Recomendação",
+    closing: "Quero saber mais!",
   },
 };
