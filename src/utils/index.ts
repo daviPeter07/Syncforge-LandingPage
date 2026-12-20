@@ -8,3 +8,8 @@ export {
   stripMarkdown,
 } from "./blog";
 export { cn } from "./cn";
+export {
+  formatBrazilianPhone,
+  getPhoneDigits,
+  normalizeBrazilianPhone,
+} from "./phone";

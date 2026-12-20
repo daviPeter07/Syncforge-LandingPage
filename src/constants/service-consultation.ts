@@ -194,6 +194,30 @@ export function getRecommendedService(
   );
 }
 
+/**
+ * Rótulo e resposta de cada pergunta respondida, na ordem do quiz.
+ * Devolve `null` se faltar alguma resposta ou se alguma não existir.
+ */
+export function getConsultationSummary(
+  answers: ConsultationAnswers,
+): { label: string; value: string }[] | null {
+  const summary: { label: string; value: string }[] = [];
+
+  for (const question of SERVICE_CONSULTATION_QUESTIONS) {
+    const option = question.options.find(
+      (item) => item.value === answers[question.id],
+    );
+
+    if (!option) {
+      return null;
+    }
+
+    summary.push({ label: question.summaryLabel, value: option.label });
+  }
+
+  return summary;
+}
+
 export const SERVICE_CONSULTATION_COPY = {
   pageTitle: "Consulta de soluções",
   back: "Voltar",
@@ -232,8 +256,28 @@ export const SERVICE_CONSULTATION_COPY = {
   result: {
     progress: "Resultado",
     badge: "Sua solução ideal",
-    submit: "Falar no WhatsApp",
+    nameLabel: "Seu nome",
+    namePlaceholder: "Ex: João Silva",
+    phoneLabel: "Seu WhatsApp",
+    phonePlaceholder: "(92) 99999-9999",
+    submit: "Quero essa solução",
+    sending: "Enviando...",
+    privacy: "Usamos seus dados só para falar com você sobre esta consulta.",
     restart: "Refazer o teste",
+    errors: {
+      name: "Informe seu nome.",
+      phone: "Informe um WhatsApp com DDD.",
+      send: "Não foi possível enviar agora. Tente de novo em instantes.",
+      fallback: "Prefere chamar a gente agora?",
+      fallbackLink: "Falar no WhatsApp",
+    },
+  },
+  sent: {
+    progress: "Enviado",
+    title: (name: string) => `Pronto, ${name}!`,
+    description:
+      "Um especialista da SyncForge vai te chamar no WhatsApp em breve para conversar sobre a sua solução.",
+    solutionLabel: "Sua solução",
   },
   whatsapp: {
     greeting: "Olá! Fiz o teste no site da SyncForge.",

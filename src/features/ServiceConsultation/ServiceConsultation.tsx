@@ -4,13 +4,13 @@ import {
   ArrowLeft,
   Check,
   ChevronRight,
+  CircleCheck,
   LoaderCircle,
   RotateCcw,
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
-import { WhatsappIcon } from "@/components/icons/WhatsappIcon";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { SyncForgeLogo } from "@/components/SyncForgeLogo";
 import { buildWhatsAppHref } from "@/constants/contact";
 import {
@@ -22,14 +22,20 @@ import type {
   ConsultationAnswers,
   ConsultationOption,
 } from "@/types/service-consultation";
-import { cn } from "@/utils";
+import { cn, formatBrazilianPhone, normalizeBrazilianPhone } from "@/utils";
 
 const COPY = SERVICE_CONSULTATION_COPY;
 const LOADING = COPY.loading;
 const RESULT = COPY.result;
 const QUESTION_COUNT = SERVICE_CONSULTATION_QUESTIONS.length;
 
-type Phase = "questions" | "loading" | "result";
+type Phase = "questions" | "loading" | "result" | "sent";
+type SendStatus = "idle" | "sending" | "error";
+
+const SENT = COPY.sent;
+
+const INPUT_CLASS =
+  "h-12 w-full rounded-xl border border-border/70 bg-background/60 px-4 text-left text-base outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-[#4d8cff]/70 focus:ring-2 focus:ring-[#4d8cff]/20 aria-invalid:border-red-500/70";
 
 interface ConsultationOptionButtonProps {
   option: ConsultationOption;
@@ -193,6 +199,11 @@ export function ServiceConsultation() {
   const [phase, setPhase] = useState<Phase>("questions");
   const [answers, setAnswers] = useState<ConsultationAnswers>({});
   const [completedSteps, setCompletedSteps] = useState(0);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [website, setWebsite] = useState("");
+  const [fieldError, setFieldError] = useState<"name" | "phone" | null>(null);
+  const [sendStatus, setSendStatus] = useState<SendStatus>("idle");
 
   const animated = !prefersReducedMotion;
   const loadingDuration = animated
@@ -209,7 +220,9 @@ export function ServiceConsultation() {
       ? LOADING.progress
       : phase === "result"
         ? RESULT.progress
-        : COPY.questionProgress(step + 1, QUESTION_COUNT);
+        : phase === "sent"
+          ? SENT.progress
+          : COPY.questionProgress(step + 1, QUESTION_COUNT);
 
   useEffect(() => {
     for (const illustration of LOADING.illustrations) {
@@ -290,28 +303,51 @@ export function ServiceConsultation() {
   const restart = () => {
     setAnswers({});
     setStep(0);
+    setSendStatus("idle");
+    setFieldError(null);
     setPhase("questions");
   };
 
-  const openWhatsApp = () => {
-    const answerLines = SERVICE_CONSULTATION_QUESTIONS.flatMap((question) => {
-      const option = question.options.find(
-        (item) => item.value === answers[question.id],
-      );
-
-      return option ? [`${question.summaryLabel}: ${option.label}`] : [];
-    });
-
-    const message = [
+  const fallbackWhatsAppHref = buildWhatsAppHref(
+    [
       COPY.whatsapp.greeting,
-      "",
-      ...answerLines,
       `${COPY.whatsapp.recommendationLabel}: ${recommendedService.label}`,
-      "",
       COPY.whatsapp.closing,
-    ].join("\n");
+    ].join("\n"),
+  );
 
-    window.open(buildWhatsAppHref(message), "_blank", "noopener,noreferrer");
+  const submitLead = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    if (!name.trim()) {
+      setFieldError("name");
+      return;
+    }
+
+    if (!normalizeBrazilianPhone(phone)) {
+      setFieldError("phone");
+      return;
+    }
+
+    setFieldError(null);
+    setSendStatus("sending");
+
+    try {
+      const response = await fetch("/api/consulta", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, phone, answers, website }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Consultation lead failed: ${response.status}`);
+      }
+
+      setSendStatus("idle");
+      setPhase("sent");
+    } catch {
+      setSendStatus("error");
+    }
   };
 
   return (
@@ -401,19 +437,141 @@ export function ServiceConsultation() {
                   </p>
                 ) : null}
 
-                <button
-                  type="button"
-                  onClick={openWhatsApp}
-                  className="mt-8 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-[#4d8cff] px-6 text-base font-semibold text-white transition-colors hover:bg-[#3f7fe9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                <form
+                  onSubmit={submitLead}
+                  noValidate
+                  className="mt-8 grid w-full gap-3 text-left"
                 >
-                  <WhatsappIcon className="size-5" />
-                  {RESULT.submit}
-                </button>
+                  <label className="grid gap-1.5 text-sm font-medium">
+                    {RESULT.nameLabel}
+                    <input
+                      value={name}
+                      onChange={(event) => {
+                        setName(event.target.value);
+                        setFieldError(null);
+                      }}
+                      placeholder={RESULT.namePlaceholder}
+                      autoComplete="name"
+                      maxLength={80}
+                      aria-invalid={fieldError === "name"}
+                      className={INPUT_CLASS}
+                    />
+                  </label>
+                  <label className="grid gap-1.5 text-sm font-medium">
+                    {RESULT.phoneLabel}
+                    <input
+                      value={phone}
+                      onChange={(event) => {
+                        setPhone(formatBrazilianPhone(event.target.value));
+                        setFieldError(null);
+                      }}
+                      placeholder={RESULT.phonePlaceholder}
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel-national"
+                      aria-invalid={fieldError === "phone"}
+                      className={INPUT_CLASS}
+                    />
+                  </label>
+                  <input
+                    type="text"
+                    name="website"
+                    value={website}
+                    onChange={(event) => setWebsite(event.target.value)}
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    className="hidden"
+                  />
+
+                  {fieldError ? (
+                    <p role="alert" className="text-sm text-red-500">
+                      {RESULT.errors[fieldError]}
+                    </p>
+                  ) : null}
+
+                  {sendStatus === "error" ? (
+                    <p role="alert" className="text-sm text-red-500">
+                      {RESULT.errors.send}{" "}
+                      <span className="text-muted-foreground">
+                        {RESULT.errors.fallback}{" "}
+                        <a
+                          href={fallbackWhatsAppHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-medium text-[#4d8cff] underline underline-offset-2"
+                        >
+                          {RESULT.errors.fallbackLink}
+                        </a>
+                      </span>
+                    </p>
+                  ) : null}
+
+                  <button
+                    type="submit"
+                    disabled={sendStatus === "sending"}
+                    className="mt-2 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-[#4d8cff] px-6 text-base font-semibold text-white transition-colors hover:bg-[#3f7fe9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff] focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-wait disabled:opacity-80"
+                  >
+                    {sendStatus === "sending" ? (
+                      <LoaderCircle
+                        aria-hidden
+                        className="size-5 animate-spin motion-reduce:animate-none"
+                      />
+                    ) : null}
+                    {sendStatus === "sending" ? RESULT.sending : RESULT.submit}
+                  </button>
+
+                  <p className="text-center text-xs leading-5 text-muted-foreground">
+                    {RESULT.privacy}
+                  </p>
+                </form>
 
                 <button
                   type="button"
                   onClick={restart}
                   className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60"
+                >
+                  <RotateCcw aria-hidden className="size-4" />
+                  {RESULT.restart}
+                </button>
+              </motion.div>
+            ) : phase === "sent" ? (
+              <motion.div
+                initial={animated ? { opacity: 0, scale: 0.96 } : false}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                className="flex flex-col items-center py-6 text-center sm:py-10"
+              >
+                <span className="flex size-16 items-center justify-center rounded-full bg-[#4d8cff]/12 text-[#4d8cff]">
+                  <CircleCheck aria-hidden className="size-9" />
+                </span>
+                <h2
+                  ref={headingRef}
+                  tabIndex={-1}
+                  className="mt-5 text-balance text-2xl font-semibold tracking-[-0.02em] outline-none sm:text-3xl"
+                >
+                  {SENT.title(name.trim().split(" ")[0] ?? "")}
+                </h2>
+                <p className="mt-3 max-w-md text-pretty text-base leading-7 text-muted-foreground">
+                  {SENT.description}
+                </p>
+                <div className="mt-6 inline-flex items-center gap-3 rounded-2xl border border-border/60 bg-background/40 px-4 py-3 text-left">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#4d8cff] text-white">
+                    <ServiceIcon aria-hidden className="size-5" />
+                  </span>
+                  <span>
+                    <span className="block text-xs font-semibold text-[#4d8cff]">
+                      {SENT.solutionLabel}
+                    </span>
+                    <span className="block text-sm font-semibold text-foreground">
+                      {recommendedService.label}
+                    </span>
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={restart}
+                  className="mt-6 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60"
                 >
                   <RotateCcw aria-hidden className="size-4" />
                   {RESULT.restart}

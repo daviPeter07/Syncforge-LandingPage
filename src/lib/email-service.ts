@@ -1,5 +1,7 @@
 import nodemailer from "nodemailer";
 import type { ContactFormData } from "@/types/contact-form";
+import type { ConsultationLeadEmail } from "@/types/service-consultation";
+import { formatBrazilianPhone } from "@/utils/phone";
 
 const CONTACT_RECIPIENT_EMAIL = "contato.syncforge@gmail.com";
 const SMTP_HOST = process.env.SMTP_HOST;
@@ -121,6 +123,75 @@ export const sendContactEmail = async (payload: ContactFormData) => {
   });
 
   return info;
+};
+
+export const sendConsultationLeadEmail = async (
+  lead: ConsultationLeadEmail,
+) => {
+  const transporter = createTransporter();
+  const from = SMTP_FROM_EMAIL ?? getRequiredValue(SMTP_USER, "SMTP_USER");
+  const whatsappHref = `https://wa.me/55${lead.phone}`;
+  const phoneLabel = formatBrazilianPhone(lead.phone);
+  const rows = [
+    { label: "Nome", value: lead.name },
+    { label: "WhatsApp", value: phoneLabel },
+    ...lead.answers,
+    { label: "Recomendação", value: lead.recommendation },
+  ];
+
+  return transporter.sendMail({
+    from: `SyncForge Website <${from}>`,
+    to: CONTACT_RECIPIENT_EMAIL,
+    subject: `[Consulta] ${lead.name}: ${lead.recommendation}`,
+    text: [
+      "Novo contato pela consulta do site:",
+      "",
+      ...rows.map((row) => `${row.label}: ${row.value}`),
+      "",
+      `Chamar no WhatsApp: ${whatsappHref}`,
+    ].join("\n"),
+    html: `<!DOCTYPE html>
+<html lang="pt-BR">
+  <body style="margin:0;padding:0;background:#000000;font-family:Arial,Helvetica,sans-serif;color:#ffffff;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#000000;padding:24px 12px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:640px;background:#00072d;border:1px solid #1b2c68;border-radius:16px;overflow:hidden;">
+            <tr>
+              <td style="padding:24px 24px 16px 24px;background:linear-gradient(135deg,#051650 0%,#00072d 100%);border-bottom:1px solid #1b2c68;">
+                <p style="margin:0;color:#b8c2e0;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;">SyncForge</p>
+                <h1 style="margin:10px 0 0 0;font-size:22px;line-height:1.3;color:#ffffff;">Novo contato pela consulta do site</h1>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:20px 24px;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
+                  ${rows
+                    .map(
+                      (row) => `<tr>
+                    <td style="padding:10px 0;border-bottom:1px solid #1b2c68;color:#b8c2e0;font-size:13px;width:140px;">${escapeHtml(row.label)}</td>
+                    <td style="padding:10px 0;border-bottom:1px solid #1b2c68;color:#ffffff;font-size:14px;">${escapeHtml(row.value)}</td>
+                  </tr>`,
+                    )
+                    .join("")}
+                </table>
+                <p style="margin:20px 0 0 0;">
+                  <a href="${whatsappHref}" style="display:inline-block;padding:12px 20px;border-radius:10px;background:#4d8cff;color:#ffffff;font-size:14px;font-weight:bold;text-decoration:none;">Chamar no WhatsApp</a>
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:14px 24px;border-top:1px solid #1b2c68;background:#030b2b;">
+                <p style="margin:0;color:#7d8fc4;font-size:12px;">Enviado automaticamente pela consulta de soluções (/consulta).</p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`,
+  });
 };
 
 const escapeHtml = (value: string): string => {
