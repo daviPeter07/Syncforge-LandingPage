@@ -1,51 +1,41 @@
 "use client";
 
-import { ArrowLeft, Check, ShieldCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  ChevronRight,
+  CircleCheck,
+  LoaderCircle,
+  RotateCcw,
+} from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import Image from "next/image";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { WhatsappIcon } from "@/components/icons/WhatsappIcon";
+import { SyncForgeLogo } from "@/components/SyncForgeLogo";
 import { buildWhatsAppHref } from "@/constants/contact";
 import {
-  getRecommendedServices,
+  getRecommendedService,
+  SERVICE_CONSULTATION_COPY,
   SERVICE_CONSULTATION_QUESTIONS,
 } from "@/constants/service-consultation";
 import type {
   ConsultationAnswers,
   ConsultationOption,
 } from "@/types/service-consultation";
-import { cn } from "@/utils";
+import { cn, formatBrazilianPhone, normalizeBrazilianPhone } from "@/utils";
 
-const STEP_LABELS = [
-  "Problema",
-  "Momento",
-  "Orçamento",
-  "Recomendação",
-  "Contato",
-];
+const COPY = SERVICE_CONSULTATION_COPY;
+const LOADING = COPY.loading;
+const RESULT = COPY.result;
+const QUESTION_COUNT = SERVICE_CONSULTATION_QUESTIONS.length;
 
-function formatPhone(value: string) {
-  const digits = value.replace(/\D/g, "").slice(0, 11);
+type Phase = "questions" | "loading" | "result" | "sent";
+type SendStatus = "idle" | "sending" | "error";
 
-  if (digits.length === 0) {
-    return "";
-  }
+const SENT = COPY.sent;
 
-  if (digits.length <= 2) {
-    return `(${digits}`;
-  }
-
-  const areaCode = digits.slice(0, 2);
-  const number = digits.slice(2);
-
-  if (number.length <= 4) {
-    return `(${areaCode}) ${number}`;
-  }
-
-  if (number.length <= 8) {
-    return `(${areaCode}) ${number.slice(0, 4)}-${number.slice(4)}`;
-  }
-
-  return `(${areaCode}) ${number.slice(0, 5)}-${number.slice(5)}`;
-}
+const INPUT_CLASS =
+  "h-12 w-full rounded-xl border border-border/70 bg-background/60 px-4 text-left text-base outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-[#4d8cff]/70 focus:ring-2 focus:ring-[#4d8cff]/20 aria-invalid:border-red-500/70";
 
 interface ConsultationOptionButtonProps {
   option: ConsultationOption;
@@ -66,482 +56,555 @@ function ConsultationOptionButton({
       aria-pressed={selected}
       onClick={onSelect}
       className={cn(
-        "group flex min-h-16 w-full items-center gap-3 rounded-xl border p-3 text-left outline-none transition-colors sm:min-h-18 sm:gap-4 sm:rounded-2xl sm:p-4",
-        "hover:border-[#4d8cff]/50 hover:bg-[#4d8cff]/8 focus-visible:ring-2 focus-visible:ring-[#4d8cff]/70",
+        "group flex w-full items-center gap-3 rounded-2xl border px-3.5 py-4 text-left outline-none transition-colors sm:gap-4 sm:px-5",
+        "hover:border-[#4d8cff]/55 hover:bg-[#4d8cff]/6 focus-visible:ring-2 focus-visible:ring-[#4d8cff]/70",
         selected
-          ? "border-[#4d8cff]/60 bg-[#4d8cff]/12"
-          : "border-border/60 bg-background/35",
+          ? "border-[#4d8cff]/70 bg-[#4d8cff]/10"
+          : "border-border/60 bg-background/40",
       )}
     >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#4d8cff]/20 bg-[#4d8cff]/10 text-[#4d8cff] sm:size-11">
+      <span
+        className={cn(
+          "flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors",
+          selected
+            ? "bg-[#4d8cff] text-white"
+            : "bg-[#4d8cff]/10 text-[#4d8cff]",
+        )}
+      >
         <Icon className="size-5" />
       </span>
 
       <span className="min-w-0 flex-1">
-        <strong className="block text-sm font-semibold text-foreground sm:text-[0.95rem]">
+        {option.popular ? (
+          <span className="mb-1 inline-flex rounded-full bg-[#4d8cff] px-2 py-0.5 text-[0.7rem] font-semibold leading-4 text-white">
+            {COPY.popularBadge}
+          </span>
+        ) : null}
+        <span className="block text-base font-medium leading-snug text-foreground">
           {option.label}
-        </strong>
+        </span>
       </span>
 
-      <span
-        aria-hidden
-        className={cn(
-          "flex size-6 shrink-0 items-center justify-center rounded-full border",
-          selected
-            ? "border-[#4d8cff] bg-[#4d8cff] text-white"
-            : "border-border/70 text-transparent",
-        )}
-      >
-        <Check className="size-3.5" />
-      </span>
+      {selected ? (
+        <Check aria-hidden className="size-5 shrink-0 text-[#4d8cff]" />
+      ) : (
+        <ChevronRight
+          aria-hidden
+          className="size-5 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-[#4d8cff]"
+        />
+      )}
     </button>
   );
 }
 
-export function ServiceConsultation() {
-  const stepHeadingRef = useRef<HTMLHeadingElement>(null);
-  const hasStarted = useRef(false);
-  const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<ConsultationAnswers>({});
-  const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
-  const [name, setName] = useState("");
-  const [company, setCompany] = useState("");
-  const [segment, setSegment] = useState("");
-  const [phone, setPhone] = useState("");
-  const [error, setError] = useState("");
+interface ConsultationLoadingProps {
+  completedSteps: number;
+  animated: boolean;
+}
 
-  const recommendationStep = SERVICE_CONSULTATION_QUESTIONS.length;
-  const contactStep = recommendationStep + 1;
-  const totalSteps = SERVICE_CONSULTATION_QUESTIONS.length + 2;
-  const isRecommendationStep = step === recommendationStep;
-  const isContactStep = step === contactStep;
-  const currentQuestion = SERVICE_CONSULTATION_QUESTIONS[step];
-  const recommendedServices = getRecommendedServices(answers);
-  const selectedServices = recommendedServices.filter((service) =>
-    selectedServiceIds.includes(service.value),
+function ConsultationLoading({
+  completedSteps,
+  animated,
+}: ConsultationLoadingProps) {
+  const activeIllustration = Math.min(
+    completedSteps,
+    LOADING.illustrations.length - 1,
   );
 
+  return (
+    <output
+      aria-live="polite"
+      className="flex flex-col items-center py-6 text-center sm:py-10"
+    >
+      <div className="w-full max-w-[20rem] rounded-[2rem] bg-[#f2f6ff] px-5 py-4 dark:bg-[#e8eeff]">
+        <motion.div
+          className="relative h-40 w-full sm:h-48"
+          animate={animated ? { y: [0, -6, 0] } : undefined}
+          transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+        >
+          {LOADING.illustrations.map((illustration, index) => {
+            const active = index === activeIllustration;
+
+            return (
+              <motion.div
+                key={illustration.src}
+                className="absolute inset-0"
+                initial={false}
+                animate={{ opacity: active ? 1 : 0, scale: active ? 1 : 0.94 }}
+                transition={{ duration: animated ? 0.35 : 0 }}
+              >
+                <Image
+                  src={illustration.src}
+                  alt=""
+                  fill
+                  unoptimized
+                  sizes="19rem"
+                  className="object-contain"
+                />
+              </motion.div>
+            );
+          })}
+        </motion.div>
+      </div>
+
+      <h2 className="mt-4 text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
+        {LOADING.title}
+      </h2>
+
+      <ul className="mt-6 grid w-full max-w-xs gap-3 text-left">
+        {LOADING.steps.map((label, index) => {
+          const done = index < completedSteps;
+          const active = index === completedSteps;
+
+          return (
+            <li
+              key={label}
+              className={cn(
+                "flex items-center gap-3 text-sm font-medium transition-colors sm:text-base",
+                done || active ? "text-foreground" : "text-muted-foreground/60",
+              )}
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  "flex size-6 shrink-0 items-center justify-center rounded-full transition-colors",
+                  done
+                    ? "bg-[#4d8cff] text-white"
+                    : "bg-[#4d8cff]/10 text-[#4d8cff]",
+                )}
+              >
+                {done ? (
+                  <Check className="size-3.5" />
+                ) : active && animated ? (
+                  <LoaderCircle className="size-3.5 animate-spin" />
+                ) : (
+                  <span className="size-1.5 rounded-full bg-current" />
+                )}
+              </span>
+              {label}
+            </li>
+          );
+        })}
+      </ul>
+    </output>
+  );
+}
+
+export function ServiceConsultation() {
+  const prefersReducedMotion = useReducedMotion();
+  const cardRef = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const hasStarted = useRef(false);
+  const [step, setStep] = useState(0);
+  const [phase, setPhase] = useState<Phase>("questions");
+  const [answers, setAnswers] = useState<ConsultationAnswers>({});
+  const [completedSteps, setCompletedSteps] = useState(0);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [website, setWebsite] = useState("");
+  const [fieldError, setFieldError] = useState<"name" | "phone" | null>(null);
+  const [sendStatus, setSendStatus] = useState<SendStatus>("idle");
+
+  const animated = !prefersReducedMotion;
+  const loadingDuration = animated
+    ? LOADING.durationMs
+    : LOADING.reducedMotionDurationMs;
+  const currentQuestion = SERVICE_CONSULTATION_QUESTIONS[step];
+  const recommendedService = getRecommendedService(answers);
+  const ServiceIcon = recommendedService.icon;
+
+  const progress =
+    phase === "questions" ? ((step + 1) / (QUESTION_COUNT + 1)) * 100 : 100;
+  const progressLabel =
+    phase === "loading"
+      ? LOADING.progress
+      : phase === "result"
+        ? RESULT.progress
+        : phase === "sent"
+          ? SENT.progress
+          : COPY.questionProgress(step + 1, QUESTION_COUNT);
+
   useEffect(() => {
-    if (step === 0 && !hasStarted.current) {
+    for (const illustration of LOADING.illustrations) {
+      const image = new window.Image();
+      image.src = illustration.src;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (phase !== "loading") {
+      return;
+    }
+
+    const stepCount = LOADING.steps.length;
+    const stepDuration = loadingDuration / (stepCount + 0.4);
+    const timers = Array.from({ length: stepCount }, (_, index) =>
+      window.setTimeout(
+        () => setCompletedSteps(index + 1),
+        stepDuration * (index + 1),
+      ),
+    );
+    timers.push(window.setTimeout(() => setPhase("result"), loadingDuration));
+
+    return () => {
+      for (const timer of timers) {
+        window.clearTimeout(timer);
+      }
+    };
+  }, [phase, loadingDuration]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-runs on every screen change
+  useEffect(() => {
+    if (!hasStarted.current) {
       hasStarted.current = true;
       return;
     }
 
-    stepHeadingRef.current?.focus({ preventScroll: true });
-  }, [step]);
+    const cardTop = cardRef.current?.getBoundingClientRect().top ?? 0;
 
-  const selectedOptions = SERVICE_CONSULTATION_QUESTIONS.map((question) => ({
-    question,
-    option: question.options.find(
-      (option) => option.value === answers[question.id],
-    ),
-  })).filter((selection) => selection.option);
+    if (cardTop < 0) {
+      window.scrollTo({
+        top: window.scrollY + cardTop - 96,
+        behavior: animated ? "smooth" : "auto",
+      });
+    }
+
+    headingRef.current?.focus({ preventScroll: true });
+  }, [step, phase]);
 
   const selectOption = (option: ConsultationOption) => {
     if (!currentQuestion) {
       return;
     }
 
-    const nextAnswers = {
-      ...answers,
+    setAnswers((current) => ({
+      ...current,
       [currentQuestion.id]: option.value,
-    };
+    }));
 
-    setAnswers(nextAnswers);
-
-    if (currentQuestion.id === "budget") {
-      setSelectedServiceIds(
-        getRecommendedServices(nextAnswers).map((service) => service.value),
-      );
+    if (step === QUESTION_COUNT - 1) {
+      setCompletedSteps(0);
+      setPhase("loading");
+      return;
     }
 
     setStep((current) => current + 1);
   };
 
-  const toggleService = (serviceId: string) => {
-    setSelectedServiceIds((current) =>
-      current.includes(serviceId)
-        ? current.filter((id) => id !== serviceId)
-        : [...current, serviceId],
-    );
-  };
-
   const goBack = () => {
-    setError("");
+    if (phase === "result") {
+      setPhase("questions");
+      return;
+    }
+
     setStep((current) => Math.max(0, current - 1));
   };
 
-  const goToPreviousStep = (targetStep: number) => {
-    if (targetStep >= step) {
-      return;
-    }
-
-    setError("");
-    setStep(targetStep);
+  const restart = () => {
+    setAnswers({});
+    setStep(0);
+    setSendStatus("idle");
+    setFieldError(null);
+    setPhase("questions");
   };
 
-  const continueToContact = () => {
-    if (selectedServiceIds.length > 0) {
-      setStep(contactStep);
-    }
-  };
+  const fallbackWhatsAppHref = buildWhatsAppHref(
+    [
+      COPY.whatsapp.greeting,
+      `${COPY.whatsapp.recommendationLabel}: ${recommendedService.label}`,
+      COPY.whatsapp.closing,
+    ].join("\n"),
+  );
 
-  const submitConsultation = (event: FormEvent<HTMLFormElement>) => {
+  const submitLead = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (!name.trim() || !company.trim()) {
-      setError("Informe seu nome e o nome da empresa para continuar.");
+    if (!name.trim()) {
+      setFieldError("name");
       return;
     }
 
-    if (phone.replace(/\D/g, "").length < 10) {
-      setError("Informe um WhatsApp válido com DDD.");
+    if (!normalizeBrazilianPhone(phone)) {
+      setFieldError("phone");
       return;
     }
 
-    setError("");
+    setFieldError(null);
+    setSendStatus("sending");
 
-    const answerLines = selectedOptions.map(
-      ({ question, option }) => `${question.title}\n${option?.label}`,
-    );
-    const serviceLines = selectedServices.map(
-      (service) => `- ${service.label}`,
-    );
-    const message = [
-      "Olá, vim pelo atendimento guiado da SyncForge.",
-      "",
-      `Nome: ${name.trim()}`,
-      `Empresa: ${company.trim()}`,
-      ...(segment.trim() ? [`Segmento: ${segment.trim()}`] : []),
-      `WhatsApp: ${phone.trim()}`,
-      "",
-      ...answerLines,
-      "",
-      "Soluções escolhidas:",
-      ...serviceLines,
-      "",
-      "Gostaria de conversar sobre a melhor solução para o meu projeto.",
-    ].join("\n");
+    try {
+      const response = await fetch("/api/consulta", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, phone, answers, website }),
+      });
 
-    const newWindow = window.open(
-      buildWhatsAppHref(message),
-      "_blank",
-      "noopener,noreferrer",
-    );
+      if (!response.ok) {
+        throw new Error(`Consultation lead failed: ${response.status}`);
+      }
 
-    if (newWindow) {
-      newWindow.opener = null;
+      setSendStatus("idle");
+      setPhase("sent");
+    } catch {
+      setSendStatus("error");
     }
   };
 
   return (
     <section
       id="atendimento"
-      className="relative px-3 pt-4 pb-20 sm:px-6 sm:pt-8 sm:pb-32"
+      className="relative px-4 pt-6 pb-20 sm:px-6 sm:pt-12 sm:pb-32"
     >
-      <div className="mx-auto max-w-7xl">
-        <div className="mx-auto max-w-5xl rounded-2xl border border-border/60 bg-card sm:rounded-[2rem]">
-          <nav
-            aria-label="Etapas do atendimento"
-            className="sticky top-20 z-20 rounded-t-2xl border-b border-border/50 bg-card px-3 py-4 sm:static sm:rounded-t-[2rem] sm:px-8 sm:py-5"
-          >
-            <ol className="mx-auto flex max-w-3xl items-start">
-              {STEP_LABELS.map((label, index) => (
-                <li
-                  key={label}
-                  className={cn(
-                    "flex items-start",
-                    index < STEP_LABELS.length - 1 && "flex-1",
-                  )}
-                >
-                  <div className="flex flex-col items-center gap-2">
-                    <button
-                      type="button"
-                      disabled={index >= step}
-                      onClick={() => goToPreviousStep(index)}
-                      aria-label={
-                        index < step
-                          ? `Voltar para a etapa ${index + 1}: ${label}`
-                          : `Etapa ${index + 1}: ${label}`
-                      }
-                      aria-current={index === step ? "step" : undefined}
-                      className={cn(
-                        "flex size-11 items-center justify-center rounded-full border text-xs font-semibold outline-none sm:size-9",
-                        index === step &&
-                          "border-[#4d8cff] bg-[#4d8cff] text-white",
-                        index < step &&
-                          "cursor-pointer border-[#4d8cff]/60 bg-[#4d8cff]/10 text-[#4d8cff] hover:bg-[#4d8cff]/20 focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60",
-                        index > step &&
-                          "border-border/70 bg-background text-muted-foreground",
-                      )}
-                    >
-                      {index < step ? <Check className="size-4" /> : index + 1}
-                    </button>
-                    <span
-                      className={cn(
-                        "hidden text-[10px] font-medium sm:block",
-                        index <= step
-                          ? "text-foreground"
-                          : "text-muted-foreground",
-                      )}
-                    >
-                      {label}
-                    </span>
-                  </div>
+      <div className="mx-auto max-w-2xl">
+        <h1 className="sr-only">{COPY.pageTitle}</h1>
 
-                  {index < STEP_LABELS.length - 1 ? (
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "mt-[1.375rem] h-px flex-1 bg-border sm:mt-4",
-                        index < step && "bg-[#4d8cff]/50",
-                      )}
-                    />
-                  ) : null}
-                </li>
-              ))}
-            </ol>
-            <p className="sr-only" aria-live="polite">
-              Etapa {step + 1} de {totalSteps}: {STEP_LABELS[step]}
-            </p>
-            <p className="mt-3 text-center text-[10px] font-semibold tracking-[0.12em] text-muted-foreground uppercase sm:hidden">
-              {step + 1} de {totalSteps} · {STEP_LABELS[step]}
-            </p>
-          </nav>
-
-          <div className="p-5 sm:p-8 lg:p-10">
-            <div key={step} className="animate-in fade-in duration-150">
-              {isRecommendationStep ? (
-                <div>
-                  <span className="text-[10px] font-semibold tracking-[0.18em] text-[#4d8cff] uppercase">
-                    Passo 4 de 5
-                  </span>
-                  <h3
-                    ref={stepHeadingRef}
-                    tabIndex={-1}
-                    className="mt-2 scroll-mt-44 text-balance text-2xl font-semibold tracking-[-0.03em] outline-none sm:scroll-mt-28 sm:text-3xl"
-                  >
-                    Escolha as soluções que deseja levar para o atendimento
-                  </h3>
-                  <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
-                    Recomendamos duas opções para o seu momento. Você pode
-                    selecionar as duas ou seguir com apenas uma.
-                  </p>
-
-                  <div className="mt-7 grid gap-3">
-                    {recommendedServices.map((service, index) => {
-                      const Icon = service.icon;
-                      const selected = selectedServiceIds.includes(
-                        service.value,
-                      );
-
-                      return (
-                        <label
-                          key={service.value}
-                          className={cn(
-                            "flex cursor-pointer items-center gap-4 rounded-2xl border p-4 transition-colors sm:p-5",
-                            selected
-                              ? "border-[#4d8cff]/55 bg-[#4d8cff]/10"
-                              : "border-border/60 bg-background/35 hover:border-[#4d8cff]/35",
-                          )}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={selected}
-                            onChange={() => toggleService(service.value)}
-                            className="peer sr-only"
-                          />
-
-                          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#4d8cff]/25 bg-[#4d8cff]/12 text-[#4d8cff]">
-                            <Icon className="size-5" />
-                          </span>
-
-                          <span className="min-w-0 flex-1">
-                            <span className="flex flex-wrap items-center gap-2">
-                              <strong className="text-sm font-semibold text-foreground sm:text-base">
-                                {service.label}
-                              </strong>
-                              <span className="rounded-full border border-[#4d8cff]/25 bg-background/50 px-2.5 py-1 text-[9px] font-semibold tracking-[0.1em] text-[#4d8cff] uppercase">
-                                  {index === 0
-                                    ? "Mais indicada"
-                                    : "Também indicada"}
-                              </span>
-                            </span>
-                          </span>
-
-                          <span
-                            aria-hidden
-                            className={cn(
-                              "flex size-6 shrink-0 items-center justify-center rounded-md border peer-focus-visible:ring-2 peer-focus-visible:ring-[#4d8cff]/60",
-                              selected
-                                ? "border-[#4d8cff] bg-[#4d8cff] text-white"
-                                : "border-border bg-background text-transparent",
-                            )}
-                          >
-                            <Check className="size-4" />
-                          </span>
-                        </label>
-                      );
-                    })}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={continueToContact}
-                    disabled={selectedServiceIds.length === 0}
-                    className="mt-7 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#4d8cff] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#3f7fe9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff] focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
-                  >
-                    Continuar com {selectedServiceIds.length}{" "}
-                    {selectedServiceIds.length === 1 ? "solução" : "soluções"}
-                    <WhatsappIcon className="size-4" />
-                  </button>
-
-                  <p className="mt-4 text-xs leading-5 text-muted-foreground">
-                    {selectedServiceIds.length === 0
-                      ? "Selecione pelo menos uma solução para continuar."
-                      : "Você pode seguir com uma ou com as duas soluções recomendadas."}
-                  </p>
-                </div>
-              ) : isContactStep ? (
-                <div>
-                  <span className="text-[10px] font-semibold tracking-[0.18em] text-[#4d8cff] uppercase">
-                    Passo 5 de 5
-                  </span>
-                  <h3
-                    ref={stepHeadingRef}
-                    tabIndex={-1}
-                    className="mt-2 scroll-mt-44 text-balance text-2xl font-semibold tracking-[-0.03em] outline-none sm:scroll-mt-28 sm:text-3xl"
-                  >
-                    Como podemos falar com você?
-                  </h3>
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground sm:text-base">
-                    Informe seus dados para iniciar a conversa com o contexto do
-                    projeto já organizado.
-                  </p>
-
-                  <form
-                    onSubmit={submitConsultation}
-                    className="mt-7 grid gap-5"
-                  >
-                    <label className="grid gap-2 text-sm font-medium">
-                      Seu nome
-                      <input
-                        required
-                        value={name}
-                        onChange={(event) => setName(event.target.value)}
-                        placeholder="Ex: João Silva"
-                        autoComplete="name"
-                        className="h-12 rounded-xl border border-border/70 bg-background/55 px-4 text-sm outline-none focus:border-[#4d8cff]/70 focus:ring-2 focus:ring-[#4d8cff]/20"
-                      />
-                    </label>
-
-                    <label className="grid gap-2 text-sm font-medium">
-                      Empresa
-                      <input
-                        required
-                        value={company}
-                        onChange={(event) => setCompany(event.target.value)}
-                        placeholder="Ex: Empresa"
-                        autoComplete="organization"
-                        className="h-12 rounded-xl border border-border/70 bg-background/55 px-4 text-sm outline-none focus:border-[#4d8cff]/70 focus:ring-2 focus:ring-[#4d8cff]/20"
-                      />
-                    </label>
-
-                    <label className="grid gap-2 text-sm font-medium">
-                      <span>
-                        Segmento da empresa{" "}
-                        <span className="text-xs font-normal text-muted-foreground">
-                          (opcional)
-                        </span>
-                      </span>
-                      <input
-                        value={segment}
-                        onChange={(event) => setSegment(event.target.value)}
-                        placeholder="Ex: Loja de informática"
-                        className="h-12 rounded-xl border border-border/70 bg-background/55 px-4 text-sm outline-none focus:border-[#4d8cff]/70 focus:ring-2 focus:ring-[#4d8cff]/20"
-                      />
-                    </label>
-
-                    <label className="grid gap-2 text-sm font-medium">
-                      WhatsApp com DDD
-                      <input
-                        required
-                        type="tel"
-                        inputMode="tel"
-                        value={phone}
-                        onChange={(event) =>
-                          setPhone(formatPhone(event.target.value))
-                        }
-                        placeholder="Ex: (92) 99999-9999"
-                        autoComplete="tel"
-                        maxLength={15}
-                        className="h-12 rounded-xl border border-border/70 bg-background/55 px-4 text-sm outline-none focus:border-[#4d8cff]/70 focus:ring-2 focus:ring-[#4d8cff]/20"
-                      />
-                    </label>
-
-                    {error ? (
-                      <p role="alert" className="text-sm text-red-500">
-                        {error}
-                      </p>
-                    ) : null}
-
-                    <button
-                      type="submit"
-                      className="mt-1 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-[#4d8cff] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#3f7fe9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                    >
-                      Conversar no WhatsApp
-                      <WhatsappIcon className="size-4" />
-                    </button>
-
-                    <p className="flex items-center justify-center gap-2 text-center text-[11px] text-muted-foreground">
-                      <ShieldCheck className="size-3.5 text-[#4d8cff]" />
-                      Seus dados serão usados somente para este atendimento.
-                    </p>
-                  </form>
-                </div>
-              ) : currentQuestion ? (
-                <div>
-                  <span className="text-[10px] font-semibold tracking-[0.18em] text-[#4d8cff] uppercase">
-                    Passo {step + 1} de {totalSteps}
-                  </span>
-                  <h3
-                    id={`consultation-question-${step}`}
-                    ref={stepHeadingRef}
-                    tabIndex={-1}
-                    className="mt-2 scroll-mt-44 text-balance text-2xl font-semibold tracking-[-0.03em] outline-none sm:scroll-mt-28 sm:text-3xl"
-                  >
-                    {currentQuestion.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground sm:text-base">
-                    {currentQuestion.description}
-                  </p>
-
-                  <fieldset
-                    aria-labelledby={`consultation-question-${step}`}
-                    className="mt-7 grid min-w-0 gap-3 border-0 p-0 sm:grid-cols-2"
-                  >
-                    {currentQuestion.options.map((option) => (
-                      <ConsultationOptionButton
-                        key={option.value}
-                        option={option}
-                        selected={answers[currentQuestion.id] === option.value}
-                        onSelect={() => selectOption(option)}
-                      />
-                    ))}
-                  </fieldset>
-                </div>
-              ) : null}
-            </div>
-
-            {step > 0 ? (
+        <div
+          ref={cardRef}
+          className="overflow-hidden rounded-3xl border border-border/60 bg-card"
+        >
+          <div className="flex min-h-14 items-center justify-between gap-4 px-4 sm:px-8">
+            {(phase === "questions" && step > 0) || phase === "result" ? (
               <button
                 type="button"
                 onClick={goBack}
-                className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:underline"
+                className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60"
               >
-                <ArrowLeft className="size-4" />
-                Voltar etapa
+                <ArrowLeft aria-hidden className="size-4" />
+                {COPY.back}
               </button>
+            ) : phase === "loading" ? (
+              <span className="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
+                <SyncForgeLogo animated={false} className="size-6" />
+                SyncForge
+              </span>
+            ) : (
+              <span />
+            )}
+            <p className="text-sm font-medium text-muted-foreground">
+              {progressLabel}
+            </p>
+          </div>
+
+          <div
+            role="progressbar"
+            aria-label={progressLabel}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(progress)}
+            className="h-1 bg-border/50"
+          >
+            <div
+              className="h-full bg-[#4d8cff] transition-[width] ease-out motion-reduce:transition-none"
+              style={{
+                width: `${progress}%`,
+                transitionDuration:
+                  phase === "loading" ? `${loadingDuration}ms` : "300ms",
+              }}
+            />
+          </div>
+
+          <div className="p-4 sm:p-8">
+            {phase === "loading" ? (
+              <ConsultationLoading
+                completedSteps={completedSteps}
+                animated={animated}
+              />
+            ) : phase === "result" ? (
+              <motion.div
+                initial={animated ? { opacity: 0, y: 12 } : false}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                className="flex flex-col items-center py-4 text-center sm:py-8"
+              >
+                <span className="rounded-full bg-[#4d8cff]/10 px-3 py-1 text-sm font-semibold text-[#4d8cff]">
+                  {RESULT.badge}
+                </span>
+
+                <span className="mt-6 flex size-16 items-center justify-center rounded-2xl bg-linear-to-br from-[#77a7ff] via-[#2459f5] to-[#0a3499] text-white shadow-[0_18px_40px_-16px_rgba(36,89,245,0.7)]">
+                  <ServiceIcon aria-hidden className="size-8" />
+                </span>
+
+                <h2
+                  ref={headingRef}
+                  tabIndex={-1}
+                  className="mt-5 max-w-md text-balance text-2xl font-semibold leading-tight tracking-[-0.02em] outline-none sm:text-3xl"
+                >
+                  {recommendedService.label}
+                </h2>
+                {recommendedService.description ? (
+                  <p className="mt-3 max-w-md text-pretty text-base leading-7 text-muted-foreground">
+                    {recommendedService.description}
+                  </p>
+                ) : null}
+
+                <form
+                  onSubmit={submitLead}
+                  noValidate
+                  className="mt-8 grid w-full gap-3 text-left"
+                >
+                  <label className="grid gap-1.5 text-sm font-medium">
+                    {RESULT.nameLabel}
+                    <input
+                      value={name}
+                      onChange={(event) => {
+                        setName(event.target.value);
+                        setFieldError(null);
+                      }}
+                      placeholder={RESULT.namePlaceholder}
+                      autoComplete="name"
+                      maxLength={80}
+                      aria-invalid={fieldError === "name"}
+                      className={INPUT_CLASS}
+                    />
+                  </label>
+                  <label className="grid gap-1.5 text-sm font-medium">
+                    {RESULT.phoneLabel}
+                    <input
+                      value={phone}
+                      onChange={(event) => {
+                        setPhone(formatBrazilianPhone(event.target.value));
+                        setFieldError(null);
+                      }}
+                      placeholder={RESULT.phonePlaceholder}
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel-national"
+                      aria-invalid={fieldError === "phone"}
+                      className={INPUT_CLASS}
+                    />
+                  </label>
+                  <input
+                    type="text"
+                    name="website"
+                    value={website}
+                    onChange={(event) => setWebsite(event.target.value)}
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    className="hidden"
+                  />
+
+                  {fieldError ? (
+                    <p role="alert" className="text-sm text-red-500">
+                      {RESULT.errors[fieldError]}
+                    </p>
+                  ) : null}
+
+                  {sendStatus === "error" ? (
+                    <p role="alert" className="text-sm text-red-500">
+                      {RESULT.errors.send}{" "}
+                      <span className="text-muted-foreground">
+                        {RESULT.errors.fallback}{" "}
+                        <a
+                          href={fallbackWhatsAppHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-medium text-[#4d8cff] underline underline-offset-2"
+                        >
+                          {RESULT.errors.fallbackLink}
+                        </a>
+                      </span>
+                    </p>
+                  ) : null}
+
+                  <button
+                    type="submit"
+                    disabled={sendStatus === "sending"}
+                    className="mt-2 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-[#4d8cff] px-6 text-base font-semibold text-white transition-colors hover:bg-[#3f7fe9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8cff] focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-wait disabled:opacity-80"
+                  >
+                    {sendStatus === "sending" ? (
+                      <LoaderCircle
+                        aria-hidden
+                        className="size-5 animate-spin motion-reduce:animate-none"
+                      />
+                    ) : null}
+                    {sendStatus === "sending" ? RESULT.sending : RESULT.submit}
+                  </button>
+
+                  <p className="text-center text-xs leading-5 text-muted-foreground">
+                    {RESULT.privacy}
+                  </p>
+                </form>
+
+                <button
+                  type="button"
+                  onClick={restart}
+                  className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60"
+                >
+                  <RotateCcw aria-hidden className="size-4" />
+                  {RESULT.restart}
+                </button>
+              </motion.div>
+            ) : phase === "sent" ? (
+              <motion.div
+                initial={animated ? { opacity: 0, scale: 0.96 } : false}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                className="flex flex-col items-center py-6 text-center sm:py-10"
+              >
+                <span className="flex size-16 items-center justify-center rounded-full bg-[#4d8cff]/12 text-[#4d8cff]">
+                  <CircleCheck aria-hidden className="size-9" />
+                </span>
+                <h2
+                  ref={headingRef}
+                  tabIndex={-1}
+                  className="mt-5 text-balance text-2xl font-semibold tracking-[-0.02em] outline-none sm:text-3xl"
+                >
+                  {SENT.title(name.trim().split(" ")[0] ?? "")}
+                </h2>
+                <p className="mt-3 max-w-md text-pretty text-base leading-7 text-muted-foreground">
+                  {SENT.description}
+                </p>
+                <div className="mt-6 inline-flex items-center gap-3 rounded-2xl border border-border/60 bg-background/40 px-4 py-3 text-left">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#4d8cff] text-white">
+                    <ServiceIcon aria-hidden className="size-5" />
+                  </span>
+                  <span>
+                    <span className="block text-xs font-semibold text-[#4d8cff]">
+                      {SENT.solutionLabel}
+                    </span>
+                    <span className="block text-sm font-semibold text-foreground">
+                      {recommendedService.label}
+                    </span>
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={restart}
+                  className="mt-6 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-[#4d8cff]/60"
+                >
+                  <RotateCcw aria-hidden className="size-4" />
+                  {RESULT.restart}
+                </button>
+              </motion.div>
+            ) : currentQuestion ? (
+              <div
+                key={step}
+                className="animate-in fade-in duration-200 motion-reduce:animate-none"
+              >
+                <h2
+                  id={`consultation-question-${step}`}
+                  ref={headingRef}
+                  tabIndex={-1}
+                  className="scroll-mt-28 text-balance text-2xl font-semibold tracking-[-0.02em] outline-none sm:text-[1.75rem]"
+                >
+                  {currentQuestion.title}
+                </h2>
+
+                <fieldset
+                  aria-labelledby={`consultation-question-${step}`}
+                  className="mt-5 grid min-w-0 gap-2.5 border-0 p-0"
+                >
+                  {currentQuestion.options.map((option) => (
+                    <ConsultationOptionButton
+                      key={option.value}
+                      option={option}
+                      selected={answers[currentQuestion.id] === option.value}
+                      onSelect={() => selectOption(option)}
+                    />
+                  ))}
+                </fieldset>
+              </div>
             ) : null}
           </div>
         </div>
