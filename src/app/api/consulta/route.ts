@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import {
+  getConsultationShowcase,
   getConsultationSummary,
   getRecommendedService,
 } from "@/constants/service-consultation";
@@ -54,12 +55,18 @@ export async function POST(request: Request) {
     );
   }
 
+  const recommendation = getRecommendedService(answers);
+  const showcase = getConsultationShowcase(recommendation.value);
+
   try {
     await sendConsultationLeadEmail({
       name,
       phone,
       answers: summary,
-      recommendation: getRecommendedService(answers).label,
+      recommendation: recommendation.label,
+      showcase: showcase
+        ? `${showcase.name} (${showcase.kind === "product" ? "produto pronto" : "site de cliente"})`
+        : undefined,
     });
 
     return NextResponse.json({ message: "Recebido." });

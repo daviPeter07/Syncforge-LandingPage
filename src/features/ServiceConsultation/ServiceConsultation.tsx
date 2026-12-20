@@ -14,6 +14,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { SyncForgeLogo } from "@/components/SyncForgeLogo";
 import { buildWhatsAppHref } from "@/constants/contact";
 import {
+  getConsultationShowcase,
   getRecommendedService,
   SERVICE_CONSULTATION_COPY,
   SERVICE_CONSULTATION_QUESTIONS,
@@ -23,6 +24,7 @@ import type {
   ConsultationOption,
 } from "@/types/service-consultation";
 import { cn, formatBrazilianPhone, normalizeBrazilianPhone } from "@/utils";
+import { ConsultationShowcaseCard } from "./ConsultationShowcaseCard";
 
 const COPY = SERVICE_CONSULTATION_COPY;
 const LOADING = COPY.loading;
@@ -212,6 +214,7 @@ export function ServiceConsultation() {
   const currentQuestion = SERVICE_CONSULTATION_QUESTIONS[step];
   const recommendedService = getRecommendedService(answers);
   const ServiceIcon = recommendedService.icon;
+  const showcase = getConsultationShowcase(recommendedService.value);
 
   const progress =
     phase === "questions" ? ((step + 1) / (QUESTION_COUNT + 1)) * 100 : 100;
@@ -435,6 +438,10 @@ export function ServiceConsultation() {
                   <p className="mt-3 max-w-md text-pretty text-base leading-7 text-muted-foreground">
                     {recommendedService.description}
                   </p>
+                ) : null}
+
+                {showcase ? (
+                  <ConsultationShowcaseCard showcase={showcase} />
                 ) : null}
 
                 <form

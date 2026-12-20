@@ -16,10 +16,12 @@ import {
   TrendingUp,
   WalletCards,
 } from "lucide-react";
+import { PRODUCTS } from "@/constants/products";
 import type {
   ConsultationAnswers,
   ConsultationOption,
   ConsultationQuestion,
+  ConsultationShowcase,
 } from "@/types/service-consultation";
 
 export const SERVICE_CONSULTATION_SERVICES: ConsultationOption[] = [
@@ -192,6 +194,95 @@ export function getRecommendedService(
     SERVICES_BY_ID.get(getRecommendedServiceId(answers)) ??
     SERVICE_CONSULTATION_SERVICES[0]
   );
+}
+
+const OPERIS = PRODUCTS.find((product) => product.id === "operis");
+
+const OPERIS_SHOWCASE: ConsultationShowcase | undefined =
+  OPERIS?.screens && OPERIS.cta
+    ? {
+        kind: "product",
+        label: "Já temos pronto pra você",
+        name: OPERIS.name,
+        description: OPERIS.summary,
+        priceNote: OPERIS.priceNote,
+        screens: [
+          {
+            src: OPERIS.screens.desktop,
+            alt: OPERIS.screens.alt,
+            url: OPERIS.screens.url ?? "dgcomputer.com.br/operis",
+          },
+        ],
+        link: OPERIS.cta,
+      }
+    : undefined;
+
+const DG_SITE_SCREEN = {
+  src: "/clients/dg-computer-site.webp",
+  alt: "Página inicial do site da DG Computer, assistência técnica em Manaus",
+  url: "dgcomputer.com.br",
+  label: "Site",
+};
+
+const DG_STORE_SCREEN = {
+  src: "/clients/dg-computer-loja.webp",
+  alt: "Loja virtual da DG Computer com produtos, filtros e carrinho",
+  url: "dgcomputer.com.br/loja",
+  label: "Loja virtual",
+};
+
+const DG_COMPUTER_SHOWCASE: ConsultationShowcase = {
+  kind: "client",
+  label: "Exemplo de cliente SyncForge",
+  name: "DG Computer",
+  description:
+    "Site da assistência técnica com loja virtual: o cliente escolhe o produto ou serviço e fecha o pedido pelo WhatsApp.",
+  screens: [DG_SITE_SCREEN, DG_STORE_SCREEN],
+  link: { label: "Ver o site da DG", href: "https://www.dgcomputer.com.br/" },
+};
+
+const DG_COMPUTER_STORE_SHOWCASE: ConsultationShowcase = {
+  ...DG_COMPUTER_SHOWCASE,
+  description:
+    "Loja virtual com busca, filtros e carrinho. O pedido chega pelo WhatsApp da loja.",
+  screens: [DG_STORE_SCREEN, DG_SITE_SCREEN],
+  link: {
+    label: "Ver a loja da DG",
+    href: "https://www.dgcomputer.com.br/loja",
+  },
+};
+
+const MAUCCO_SHOWCASE: ConsultationShowcase = {
+  kind: "client",
+  label: "Exemplo de cliente SyncForge",
+  name: "Maucco",
+  description:
+    "Página da consultoria ambiental: mostra os serviços e leva o cliente direto pro WhatsApp.",
+  screens: [
+    {
+      src: "/clients/maucco-site.webp",
+      alt: "Página da Maucco, consultoria ambiental em Manaus",
+      url: "maucco.com.br",
+    },
+  ],
+  link: { label: "Ver a página da Maucco", href: "https://maucco.com.br/" },
+};
+
+/** Exemplo mostrado no resultado, por solução. Soluções sem exemplo ficam de fora. */
+const SHOWCASES_BY_SERVICE: Record<string, ConsultationShowcase | undefined> = {
+  "business-page": MAUCCO_SHOWCASE,
+  "company-website": DG_COMPUTER_SHOWCASE,
+  "online-store": DG_COMPUTER_STORE_SHOWCASE,
+  "sales-register": OPERIS_SHOWCASE,
+  "sales-cash-stock": OPERIS_SHOWCASE,
+  "business-management": OPERIS_SHOWCASE,
+};
+
+/** O produto pronto ou o site de cliente que combina com a solução recomendada. */
+export function getConsultationShowcase(
+  serviceValue: string,
+): ConsultationShowcase | undefined {
+  return SHOWCASES_BY_SERVICE[serviceValue];
 }
 
 /**

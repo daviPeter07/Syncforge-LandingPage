@@ -21,6 +21,28 @@ export interface ConsultationQuestion {
   options: ConsultationOption[];
 }
 
+export interface ConsultationShowcaseScreen {
+  src: string;
+  alt: string;
+  /** Endereço mostrado na barra do navegador. */
+  url: string;
+  /** Legenda curta abaixo da tela, quando há mais de uma (ex.: "Loja virtual"). */
+  label?: string;
+}
+
+/** Exemplo real mostrado junto do resultado: um produto pronto ou um site de cliente. */
+export interface ConsultationShowcase {
+  /** "product": produto da SyncForge; "client": projeto feito para um cliente. */
+  kind: "product" | "client";
+  label: string;
+  name: string;
+  description: string;
+  priceNote?: string;
+  /** Uma ou duas telas. */
+  screens: ConsultationShowcaseScreen[];
+  link: { label: string; href: string };
+}
+
 export type ConsultationAnswers = Partial<
   Record<ConsultationQuestionId, string>
 >;
@@ -40,4 +62,6 @@ export interface ConsultationLeadEmail {
   phone: string;
   answers: { label: string; value: string }[];
   recommendation: string;
+  /** Produto ou site de cliente mostrado na tela de resultado. */
+  showcase?: string;
 }
